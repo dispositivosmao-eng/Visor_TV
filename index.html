@@ -123,6 +123,13 @@ label{display:block;margin:1.2rem 0 .3rem;font-size:.85rem;color:var(--mut)}
 @media(max-height:480px) and (orientation:landscape){.hero{min-height:70vh}
 .aud-art{width:30vmin;font-size:3rem}
 .aud-meta{margin-bottom:8rem}}
+.si{width:1.25em;height:1.25em;flex:none;pointer-events:none;vertical-align:-.22em}
+.rb .si{width:52%;height:52%}
+.rb.big .si{width:56%;height:56%}
+.aud-art .si{width:50%;height:50%}
+.card .ico .si{width:2.4rem;height:2.4rem;filter:drop-shadow(0 .1rem .4rem #000a)}
+.nav .si{width:1.6rem;height:1.6rem}
+.btn .si{margin-right:.35rem}
 </style></head><body><div id="app"></div>
 <script>
 (()=>{var Oy=Object.create;var ea=Object.defineProperty;var Vy=Object.getOwnPropertyDescriptor;var Ny=Object.getOwnPropertyNames;var qy=Object.getPrototypeOf,zy=Object.prototype.hasOwnProperty;var gt=(e,t,s)=>()=>{if(s)throw s[0];try{
@@ -2979,7 +2986,7 @@ super(`Invalid checksum (${t} when ${s} was expected). This packet should be ski
 super(`Invalid response buffer (HTTP code ${s})`)):super(`Invalid response buffer (too short ${t})`),this.code=s,this.payload=t}};Ze.InvalidBufferError=Nc;var Ha=class extends Error{constructor(...t){
 t.length||(t=["A security check failed."]),super(...t)}};Ze.SecurityError=Ha;var qc=class extends Ha{constructor(){super("The CDN file has been altered and its download cancelled.")}};Ze.CdnFileTamperedError=qc;var ja=class e extends Error{
 constructor(t,s){let n=e.ErrorMessages[s]||`Unknown error code (this should not happen): ${s}.`;n+=`  Caused by ${t.className}`,super(n),this.errorMessage=n,this.code=s}};Ze.BadMessageError=ja;ja.ErrorMessages={
-16:"msg_id too low (most likely, client time is wrong it would be worthwhile to synchronize it using msg_id notifications and re-send the original message with the â€œcorrectâ€ msg_id or wrap it in a container with a new msg_id if the original message had waited too long on the client to be transmitted).",
+16:"msg_id too low (most likely, client time is wrong it would be worthwhile to synchronize it using msg_id notifications and re-send the original message with the \u201ccorrect\u201d msg_id or wrap it in a container with a new msg_id if the original message had waited too long on the client to be transmitted).",
 17:"msg_id too high (similar to the previous case, the client time has to be synchronized, and the message re-sent with the correct msg_id).",
 18:"Incorrect two lower order msg_id bits (the server expects client message msg_id to be divisible by 4).",19:"Container msg_id is the same as msg_id of a previously received message (this must never happen).",
 20:"Message too old, and it cannot be verified whether the server has received a message with this msg_id or not.",
@@ -3236,7 +3243,7 @@ setPosition(t){this.offset=t}seek(t){this.offset+=t}};co.BinaryReader=Lu});var D
 ;throw new Error("Unable to resolve global `this`")};R_.exports=function(){if(this)return this;if(typeof globalThis=="object"&&globalThis)return globalThis;try{Object.defineProperty(Object.prototype,"__global__",{get:function(){return this
 },configurable:!0})}catch{return T_()}try{return __global__||T_()}finally{delete Object.prototype.__global__}}()});var L_=U((J6,v2)=>{v2.exports={name:"websocket",
 description:"Websocket Client & Server Library implementing the WebSocket protocol as specified in RFC 6455.",keywords:["websocket","websockets","socket","networking","comet","push","RFC-6455","realtime","server","client"],
-author:"Brian McKelvey <theturtle32@gmail.com> (https://github.com/theturtle32)",contributors:["IÃ±aki Baz Castillo <ibc@aliax.net> (http://dev.sipdoc.net)"],version:"1.0.35",repository:{type:"git",
+author:"Brian McKelvey <theturtle32@gmail.com> (https://github.com/theturtle32)",contributors:["I\u00f1aki Baz Castillo <ibc@aliax.net> (http://dev.sipdoc.net)"],version:"1.0.35",repository:{type:"git",
 url:"https://github.com/theturtle32/WebSocket-Node.git"},homepage:"https://github.com/theturtle32/WebSocket-Node",engines:{node:">=4.0.0"},dependencies:{bufferutil:"^4.0.1",debug:"^2.2.0","es5-ext":"^0.10.63",
 "typedarray-to-buffer":"^3.1.5","utf-8-validate":"^5.0.2",yaeti:"^0.0.6"},devDependencies:{"buffer-equal":"^1.0.0",gulp:"^4.0.2","gulp-jshint":"^2.0.4","jshint-stylish":"^2.2.1",jshint:"^2.0.0",tape:"^4.9.1"},config:{verbose:!1},scripts:{
 test:"tape test/unit/*.js",gulp:"gulp"},main:"index",directories:{lib:"./lib"},browser:"lib/browser.js",license:"Apache-2.0"}});var O_=U((Q6,F_)=>{m();F_.exports=L_().version});var q_=U((e8,N_)=>{m();var ys
@@ -4726,31 +4733,74 @@ g.forEach(e=>URL.revokeObjectURL(e)),g.clear()}function w(e){return String(null=
 ;return(t?t+":"+String(n).padStart(2,"0"):n)+":"+String(o).padStart(2,"0")}function C(e){return(e=Number(e)||0)>=1e9?(e/1e9).toFixed(1)+" GB":e>=1e6?Math.round(e/1e6)+" MB":Math.round(e/1e3)+" KB"}function T(e,t){const n=k("div","toast")
 ;n.textContent=e,document.body.appendChild(n),setTimeout(()=>n.remove(),t||2200)}function E(e){let t=0;const n=[],o=()=>{if(t<e&&n.length){t++;const{f:e,res:i,rej:a}=n.shift();e().then(i,a).finally(()=>{t--,o()})}}
 ;return e=>new Promise((t,i)=>{n.push({f:e,res:t,rej:i}),o()})}const M=E(3);function S(e){const t=String(e&&(e.errorMessage||e.message)||e||"")
-;return/API_ID_INVALID/.test(t)?"Telegram rechazÃ³ la conexiÃ³n de la app.":/PHONE_NUMBER_INVALID/.test(t)?"Ese nÃºmero no es vÃ¡lido. EscrÃ­belo con el prefijo, por ejemplo +34600111222.":/PHONE_CODE_INVALID/.test(t)?"El cÃ³digo no es correcto.":/PHONE_CODE_EXPIRED/.test(t)?"El cÃ³digo caducÃ³. Pide otro.":/PASSWORD_HASH_INVALID/.test(t)?"La contraseÃ±a de verificaciÃ³n en dos pasos no es correcta.":/FLOOD|wait of (\d+)/i.test(t)?"Telegram pide esperar un rato antes de volver a intentarlo.":/timeout|network|WebSocket|Connection/i.test(t)?"No hay conexiÃ³n con Telegram. Revisa internet.":"Error: "+t.slice(0,140)
-}function wireQ(){const q=e("#q");if(!q)return;q.addEventListener("input",()=>{window.__q=q.value,window.__flt()});
+;return/API_ID_INVALID/.test(t)?"Telegram rechaz\u00f3 la conexi\u00f3n de la app.":/PHONE_NUMBER_INVALID/.test(t)?"Ese n\u00famero no es v\u00e1lido. Escr\u00edbelo con el prefijo, por ejemplo +34600111222.":/PHONE_CODE_INVALID/.test(t)?"El c\u00f3digo no es correcto.":/PHONE_CODE_EXPIRED/.test(t)?"El c\u00f3digo caduc\u00f3. Pide otro.":/PASSWORD_HASH_INVALID/.test(t)?"La contrase\u00f1a de verificaci\u00f3n en dos pasos no es correcta.":/FLOOD|wait of (\d+)/i.test(t)?"Telegram pide esperar un rato antes de volver a intentarlo.":/timeout|network|WebSocket|Connection/i.test(t)?"No hay conexi\u00f3n con Telegram. Revisa internet.":"Error: "+t.slice(0,140)
+}const IP={play:'<path d="M8 5v14l11-7z"/>',
+pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',
+note:'<path d="M9 17V5l10-2v12h-2V6.3l-6 1.2V17a3 3 0 1 1-2-2.8z"/>',
+prev:'<path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/>',
+next:'<path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/>',
+close:'<path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+left:'<path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+right:'<path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+volm:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5a4 4 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+volp:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'};
+function ic(k){return'<svg class="si" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">'+IP[k]+"</svg>"}
+function cn(s){s=String(null==s?"":s);try{s=s.normalize("NFKC")}catch(x){}
+try{s=s.replace(new RegExp("[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\p{So}\\p{Cf}\\p{Co}\\p{Cs}\\p{Cn}\\uFE0E\\uFE0F]","gu"),"")}catch(x){}
+return s.replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim()}
+const CH=1048576;
+async function gpart(e,off,lim){const R=e._ref;let tr=0,fl=0;
+for(;;){try{const d=R.doc,sd=await m.getSender(R.dc||d.dcId);
+const loc=new TG.Api.InputDocumentFileLocation({id:d.id,accessHash:d.accessHash,fileReference:d.fileReference,thumbSize:""});
+const r=await m.invokeWithSender(new TG.Api.upload.GetFile({location:loc,offset:d.size.multiply(0).add(off),limit:lim}),sd);
+if(!r||!r.bytes)throw new Error("Respuesta vacia");return r.bytes}catch(x){
+const em=String(x&&(x.errorMessage||x.message)||"");
+if(x&&x.newDc){R.dc=x.newDc;if(fl++<4)continue}
+if(/FILE_REFERENCE|FILEREF/.test(em)&&tr++<3){const rs=await m.getMessages(e.inputChat||e.peerId,{ids:[e.id]});
+const md=rs&&rs[0]&&rs[0].media&&rs[0].media.document;if(!md)throw x;R.doc=md;continue}
+if(fl++<4){await t(500*fl);continue}throw x}}}
+async function*pdl(e,doc,o0,end){e._ref=e._ref||{doc:doc};
+const total=end||Number(doc.size.toString()),P=Number(n.get("par"))||8,q=[];let nx=o0;
+for(;;){while(q.length<P&&nx<total){const o=nx;nx+=CH;const p=gpart(e,o,CH);p.catch(()=>{});q.push([o,p])}
+if(!q.length)return;const z=q.shift(),o=z[0];let b=await z[1];
+if(o+b.length>total)b=b.subarray(0,total-o);yield b;
+if(b.length<Math.min(CH,total-o))return}}
+async function prange(e,doc,o,len){e._ref=e._ref||{doc:doc};const a=o-o%CH,xs=[];
+for(let x=a;x<o+len;x+=CH)xs.push(x);const bs=[];
+for(let i=0;i<xs.length;i+=8)bs.push(...await Promise.all(xs.slice(i,i+8).map(x=>gpart(e,x,CH))));
+const out=new Uint8Array(bs.reduce((s,b)=>s+b.length,0));let p=0;bs.forEach(b=>{out.set(b,p);p+=b.length});
+return out.subarray(o-a,o-a+len)}
+function bx(b,o,n){let p=0;const v=new DataView(b.buffer,b.byteOffset,b.byteLength);
+while(p+8<=b.length){let z=v.getUint32(p);const k=String.fromCharCode(b[p+4],b[p+5],b[p+6],b[p+7]);
+if("moov"===k)return 1;
+if(1===z&&p+16<=b.length)z=Number(v.getBigUint64(p+8));
+if("mdat"===k&&z>=8&&o.size&&p+z>=b.length){
+if(p+z<o.size&&o.size-p-z<=6e7){n.tailOff=p+z;return 2}return 0}
+if(z<8)return 0;p+=z}return 0}
+function wireQ(){const q=e("#q");if(!q)return;q.addEventListener("input",()=>{window.__q=q.value,window.__flt()});
 q.addEventListener("click",()=>{s&&q.readOnly&&R(q,!1)});q.addEventListener("keydown",t=>{("Enter"===t.key||23===t.keyCode)&&s&&q.readOnly&&(t.preventDefault(),R(q,!1))});setTimeout(()=>window.__flt(),0)}
 window.__flt=function(){const v=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),x=v(window.__q).trim();let c=0;
 document.querySelectorAll("#rows .row").forEach(r=>{const m=!x||v(r.dataset.n).includes(x);r.classList.toggle("nf",!m);m&&!r.classList.contains("hidden")&&c++});
 const h=document.getElementById("hero");h&&h.classList.toggle("nf",!!x);const rw=document.getElementById("rows");rw&&(rw.style.paddingTop=x?"10.5rem":"");let nm=document.getElementById("nomatch");
-if(x&&!c){if(!nm){nm=document.createElement("div");nm.id="nomatch";nm.className="note";nm.textContent="NingÃºn chat coincide con tu bÃºsqueda.";const rr=document.getElementById("rows");rr&&rr.parentNode.insertBefore(nm,rr)}}else nm&&nm.remove()};
+if(x&&!c){if(!nm){nm=document.createElement("div");nm.id="nomatch";nm.className="note";nm.textContent="Ning\u00fan chat coincide con tu b\u00fasqueda.";const rr=document.getElementById("rows");rr&&rr.parentNode.insertBefore(nm,rr)}}else nm&&nm.remove()};
 function x(e){return"Escape"===e.key||"GoBack"===e.key||"BrowserBack"===e.key||4===e.keyCode||10009===e.keyCode||461===e.keyCode||27===e.keyCode||"Backspace"===e.key&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)&&!e.target.readOnly)
 }function A(e,t,n){n&&v.length?v[v.length-1]={name:e,fn:t}:v.push({name:e,fn:t}),t()}function N(e){f.innerHTML=e,window.scrollTo(0,0)}function R(e,t){D(!1);const n=k("div",t?"num":"");n.id="osk";let o=e.value||"",i=!1
-;const a="password"===e.type,r=k("div","disp");n.appendChild(r);const s=k("div","keys");n.appendChild(s);const c=()=>{r.textContent=a?"â€¢".repeat(o.length):o,o||(r.textContent="â€¦")},d=(e,t,n)=>{const o=k("button","k f "+(t||""))
+;const a="password"===e.type,r=k("div","disp");n.appendChild(r);const s=k("div","keys");n.appendChild(s);const c=()=>{r.textContent=a?"\u2022".repeat(o.length):o,o||(r.textContent="\u2026")},d=(e,t,n)=>{const o=k("button","k f "+(t||""))
 ;return o.type="button",o.textContent=e,o.onclick=n,s.appendChild(o),o},l=t?["1","2","3","4","5","6","7","8","9","+"]:"1234567890qwertyuiopasdfghjkl-zxcvbnm._@".split(""),u=[];l.forEach(e=>{const t=d(e,"",()=>{o+=i?e.toUpperCase():e,c()})
-;u.push(t)}),t?(d("0","",()=>{o+="0",c()}),d("âŒ«","",()=>{o=o.slice(0,-1),c()}),d("OK âœ“","w3",()=>D(!0))):(d("ABC","w2",()=>{i=!i,u.forEach(e=>{
-/[a-z]/.test(e.textContent.toLowerCase())&&(e.textContent=i?e.textContent.toUpperCase():e.textContent.toLowerCase())})}),d("Espacio","w2",()=>{o+=" ",c()}),d("âŒ« Borrar","w3",()=>{o=o.slice(0,-1),c()}),d("OK âœ“","w3",()=>D(!0))),n._input=e,
+;u.push(t)}),t?(d("0","",()=>{o+="0",c()}),d("Borrar","w2",()=>{o=o.slice(0,-1),c()}),d("OK","w3",()=>D(!0))):(d("ABC","w2",()=>{i=!i,u.forEach(e=>{
+/[a-z]/.test(e.textContent.toLowerCase())&&(e.textContent=i?e.textContent.toUpperCase():e.textContent.toLowerCase())})}),d("Espacio","w2",()=>{o+=" ",c()}),d("Borrar","w3",()=>{o=o.slice(0,-1),c()}),d("OK","w3",()=>D(!0))),n._input=e,
 n._get=()=>o,document.body.appendChild(n),c(),(t?s.children[4]:s.children[10]).focus()}function D(t){const n=e("#osk");if(!n)return;const o=n._input;t&&o&&(o.value=n._get(),o.dispatchEvent(new Event("input"))),n.remove(),o&&o.focus()}function B(t,n){return new Promise(a=>{
-const r={phone:["Tu nÃºmero de Telegram","Con el prefijo del paÃ­s, por ejemplo +34600111222.",{val:o("phone")||""}],code:["CÃ³digo",'Te llega a la app de Telegram de tu mÃ³vil (mensaje de "Telegram"), o por SMS.',{num:1}],
-pw:["ContraseÃ±a de verificaciÃ³n en dos pasos","Es la contraseÃ±a que tÃº pusiste en Telegram.",{pw:1}]}[t];var c,d
-;N(`<div class="panel"><h1>${"phone"===t?"Entrar con tu nÃºmero":"code"===t?"Escribe el cÃ³digo":"ContraseÃ±a"}</h1><p>${r[1]}</p>\n   ${c=r[0],d=r[2],
+const r={phone:["Tu n\u00famero de Telegram","Con el prefijo del pa\u00eds, por ejemplo +34600111222.",{val:o("phone")||""}],code:["C\u00f3digo",'Te llega a la app de Telegram de tu m\u00f3vil (mensaje de "Telegram"), o por SMS.',{num:1}],
+pw:["Contrase\u00f1a de verificaci\u00f3n en dos pasos","Es la contrase\u00f1a que t\u00fa pusiste en Telegram.",{pw:1}]}[t];var c,d
+;N(`<div class="panel"><h1>${"phone"===t?"Entrar con tu n\u00famero":"code"===t?"Escribe el c\u00f3digo":"Contrase\u00f1a"}</h1><p>${r[1]}</p>\n   ${c=r[0],d=r[2],
 `<label for="v">${c}</label><input id="v" class="inp f" ${(d=d||{}).pw?'type="password"':'type="text"'} ${d.num?'inputmode="numeric"':""} autocomplete="off" autocapitalize="off" spellcheck="false" ${s?"readonly":""} value="${w(d.val||"")}" data-num="${d.num?1:0}">`}<div class="err" id="err">${w(n||"")}</div>\n   <div class="btns"><button class="btn primary f" id="ok">Continuar</button>${"phone"===t?"":'<button class="btn f" id="cancel">Volver</button>'}</div></div>`),
 f.querySelectorAll("input.inp").forEach(e=>{e.addEventListener("click",()=>{s&&e.readOnly&&R(e,"1"===e.dataset.num)}),e.addEventListener("keydown",t=>{("Enter"===t.key||23===t.keyCode)&&s&&e.readOnly&&(t.preventDefault(),
 R(e,"1"===e.dataset.num))})}),e("#ok").onclick=()=>{const n=e("#v").value.trim();n?("phone"===t&&i("phone",n),a(n)):e("#err").textContent="Escribe el dato."},e("#cancel")&&(e("#cancel").onclick=()=>{location.reload()}),setTimeout(()=>{
-const t=e("#v",f);t&&t.focus()},50)})}function U(e){try{e.setLogLevel("none")}catch(t){try{e._log.setLevel("none")}catch(e){}}}async function I(e){let t=await B("phone",e||"");N('<div class="note">Conectandoâ€¦</div>');try{
+const t=e("#v",f);t&&t.focus()},50)})}function U(e){try{e.setLogLevel("none")}catch(t){try{e._log.setLevel("none")}catch(e){}}}async function I(e){let t=await B("phone",e||"");N('<div class="note">Conectando\u2026</div>');try{
 m=new TG.TelegramClient(new TG.StringSession(""),l,u,{connectionRetries:5,useWSS:!0,deviceModel:"Android TV",appVersion:"1.0",langCode:"es",systemLangCode:"es"}),U(m);let e="";await m.start({phoneNumber:()=>{if(t){const e=t;return t=null,
 Promise.resolve(e)}return B("phone",e)},phoneCode:()=>B("code",e),password:()=>B("pw",e),onError:async t=>{if(e=S(t),/API_ID_INVALID|timeout|network/i.test(String(t&&(t.errorMessage||t.message))))throw t;return!1}}),
 i("session",m.session.save()),P()}catch(e){I(S(e))}}function P(){h={dialogs:async()=>(await m.getDialogs({limit:40})).filter(e=>!e.archived||!0).map(e=>({id:String(e.id),
-name:e.entity&&e.entity.self?"Mensajes guardados":e.name||e.title||"Chat",entity:e.entity,raw:e})),async media(e,t,n){n=n||{};const o=V[t],i=[];for(const t of o)try{(await m.getMessages(e.entity,{limit:n.limit||20,filter:O[t](),
+name:e.entity&&e.entity.self?"Mensajes guardados":cn(e.name||e.title)||"Chat",entity:e.entity,raw:e})),async media(e,t,n){n=n||{};const o=V[t],i=[];for(const t of o)try{(await m.getMessages(e.entity,{limit:n.limit||20,filter:O[t](),
 offsetId:n.offset&&n.offset[t]||0})).forEach(n=>{const o=$(n,e);o&&(o._src=t,i.push(o))})}catch(e){}return i.sort((e,t)=>t.date-e.date),i.slice(0,n.limit||20)},async page(e,t,n,o){const i=V[t],a=[];for(const t of i)try{const i=n&&n[t]||0
 ;(await m.getMessages(e.entity,{limit:o,filter:O[t](),offsetId:i})).forEach(n=>{const o=$(n,e);o&&(o._src=t,a.push(o))})}catch(e){}return a.sort((e,t)=>t.date-e.date),a}},v=[],A("home",G)}document.addEventListener("focusin",e=>{
 const t=e.target;if(!t||!t.classList||!t.classList.contains("f"))return;const n=t.closest(".strip");if(n&&!t.closest(".grid")){const e=t.offsetLeft-n.clientWidth/2+t.offsetWidth/2;n.scrollLeft=e}if(!t.closest("#osk,#viewer")){
@@ -4775,78 +4825,69 @@ if("MessageMediaDocument"!==n.className||!n.document||"Document"!==n.document.cl
 if(!/^image\/(jpe?g|png|webp)/.test(t)||e.find(e=>"DocumentAttributeAnimated"===e.className))return null;o="photo"}}}
 const r=i&&i.attributes||[],s=r.find(e=>"DocumentAttributeFilename"===e.className),c=r.find(e=>"DocumentAttributeAudio"===e.className),d=r.find(e=>"DocumentAttributeVideo"===e.className)
 ;let l=c&&(c.title||c.performer)?[c.performer,c.title].filter(Boolean).join(" - "):s?s.fileName.replace(/\.[a-z0-9]+$/i,""):"";l||(l=(e.message||"").split("\n")[0].slice(0,50)),
-l||(l="audio"===o?c&&c.voice?"Nota de voz":"Audio":"video"===o?"VÃ­deo":"Foto");const u=i?Number(i.size.toString()):0,f=a?a.sizes:i&&i.thumbs,h={key:t.id+":"+e.id,id:e.id,kind:o,title:l,chat:t.name,date:e.date,size:u,
+l||(l="audio"===o?c&&c.voice?"Nota de voz":"Audio":"video"===o?"V\u00eddeo":"Foto");l=cn(l)||"Archivo";const u=i?Number(i.size.toString()):0,f=a?a.sizes:i&&i.thumbs,h={key:t.id+":"+e.id,id:e.id,kind:o,title:l,chat:t.name,date:e.date,size:u,
 dur:d&&d.duration||c&&c.duration||0,mime:i?i.mimeType:"image/jpeg",thumb:t=>{const n=function(e,t){if(!e)return null
 ;const n=e.filter(e=>"PhotoSize"===e.className||"PhotoSizeProgressive"===e.className),o=e=>e.w||0,i=n.slice().sort((e,t)=>o(e)-o(t));return i.find(e=>o(e)>=t)||i[i.length-1]||e.find(e=>"PhotoStrippedSize"===e.className)||null}(f,t?640:300)
 ;return n?M(async()=>{try{const t=await m.downloadMedia(e,{thumb:n});return t&&t.length?URL.createObjectURL(new Blob([t],{type:"image/jpeg"})):null}catch(e){return null}}):Promise.resolve(null)},photo:async t=>{
-const n=await m.downloadMedia(e,{progressCallback:(e,n)=>{try{t&&t(Number(e.toString())/Math.max(1,Number(n.toString())||u||1))}catch(e){}}});return URL.createObjectURL(new Blob([n],{type:h.mime}))},chunks:async function*(){
-const RS=524288,mkLoc=d=>new TG.Api.InputDocumentFileLocation({id:d.id,accessHash:d.accessHash,fileReference:d.fileReference,thumbSize:""});
-let doc=i,off=0,tries=0;
-for(;;){try{
-for await(const c of m.iterDownload({file:mkLoc(doc),dcId:doc.dcId,fileSize:doc.size,offset:doc.size.multiply(0).add(off),requestSize:RS})){off+=c.length;yield c}
-return}catch(x){
-const em=String(x&&(x.errorMessage||x.message)||"");
-if(!/FILE_REFERENCE|FILEREF/.test(em)||++tries>3)throw x;
-const r=await m.getMessages(e.inputChat||e.peerId,{ids:[e.id]}),n=r&&r[0],md=n&&n.media&&n.media.document;
-if(!md)throw x;doc=md}}}};return h}let _="all";function j(t){
-return`<div class="top"><div class="logo">visor</div>${t?`<input id="q" class="srch f" type="search" placeholder="Buscar chatâ€¦" autocomplete="off" spellcheck="false" ${s?"readonly":""} value="${w(window.__q||"")}">`:""}<div class="tabs">\n ${[["all","Todo"],["video","VÃ­deos"],["photo","Fotos"],["audio","Audio"]].map(e=>`<button class="tab f ${_===e[0]?"on":""}" data-t="${e[0]}">${e[1]}</button>`).join("")}</div><div class="sp"></div>\n <button class="tab f sm" id="adm">Auto-borrar: ${b?"sÃ­":"no"}</button><button class="tab f sm" id="tvm">${s?"TV":"MÃ³vil"}</button><button class="tab f sm" id="out">Salir</button></div>`
+const n=await m.downloadMedia(e,{progressCallback:(e,n)=>{try{t&&t(Number(e.toString())/Math.max(1,Number(n.toString())||u||1))}catch(e){}}});return URL.createObjectURL(new Blob([n],{type:h.mime}))},chunks:function(a,b){return pdl(e,i,a||0,b)},range:function(a,b){return prange(e,i,a,b)}};return h}let _="all";function j(t){
+return`<div class="top"><div class="logo">visor</div>${t?`<input id="q" class="srch f" type="search" placeholder="Buscar chat\u2026" autocomplete="off" spellcheck="false" ${s?"readonly":""} value="${w(window.__q||"")}">`:""}<div class="tabs">\n ${[["all","Todo"],["video","V\u00eddeos"],["photo","Fotos"],["audio","Audio"]].map(e=>`<button class="tab f ${_===e[0]?"on":""}" data-t="${e[0]}">${e[1]}</button>`).join("")}</div><div class="sp"></div>\n <button class="tab f sm" id="adm">Auto-borrar: ${b?"s\u00ed":"no"}</button><button class="tab f sm" id="tvm">${s?"TV":"M\u00f3vil"}</button><button class="tab f sm" id="out">Salir</button></div>`
 }function z(t){wireQ();f.querySelectorAll(".tab[data-t]").forEach(e=>e.onclick=()=>{_!==e.dataset.t&&(_=e.dataset.t,t())}),e("#adm").onclick=()=>{b=!b,i("autodel",b?"1":"0"),b&&y(),
-T(b?"Se borra lo descargado al cerrar cada vÃ­deo, foto o audio":"Lo descargado se guarda hasta cerrar la app"),t()},e("#tvm").onclick=()=>{s=!s,i("tv",s?"1":"0"),c(),t()},e("#out").onclick=()=>{
-confirm("Â¿Cerrar sesiÃ³n de Telegram en este aparato?")&&async function(){if(m){try{await m.invoke(new TG.Api.auth.LogOut)}catch(e){}try{await m.disconnect()}catch(e){}}y(),a("session"),a("phone"),v=[],I("SesiÃ³n cerrada.")}()}}
-const F=e=>"video"===e?"â–¶":"audio"===e?"â™ª":"";function q(e,t,n,o){const i=k("div","card f"+("audio"===e.kind?" aud":"")+(o?" sq":"")+" skel");return i.tabIndex=0,
+T(b?"Se borra lo descargado al cerrar cada v\u00eddeo, foto o audio":"Lo descargado se guarda hasta cerrar la app"),t()},e("#tvm").onclick=()=>{s=!s,i("tv",s?"1":"0"),c(),t()},e("#out").onclick=()=>{
+confirm("\u00bfCerrar sesi\u00f3n de Telegram en este aparato?")&&async function(){if(m){try{await m.invoke(new TG.Api.auth.LogOut)}catch(e){}try{await m.disconnect()}catch(e){}}y(),a("session"),a("phone"),v=[],I("Sesi\u00f3n cerrada.")}()}}
+const F=e=>"video"===e?ic("play"):"audio"===e?ic("note"):"";function q(e,t,n,o){const i=k("div","card f"+("audio"===e.kind?" aud":"")+(o?" sq":"")+" skel");return i.tabIndex=0,
 i.innerHTML=(F(e.kind)?`<div class="ico">${F(e.kind)}</div>`:"")+`<div class="badge"><span>${"photo"===e.kind?function(e){try{return new Date(1e3*e).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"})}catch(e){return""}
 }(e.date):w(e.title)}</span><span>${"photo"===e.kind?"":e.dur?L(e.dur):""}</span></div>`,i.onclick=()=>Y(t,n),i._item=e,function(e){H||(H=new IntersectionObserver(e=>e.forEach(e=>{e.isIntersecting&&(H.unobserve(e.target),async function(e){
 const t=e._item;let n=null;try{n=await t.thumb(!1)}catch(e){}e.classList.remove("skel"),n&&(e.style.backgroundImage=`url(${n})`,"audio"===t.kind&&e.classList.remove("aud"))}(e.target))}),{rootMargin:"600px 800px"})),H.observe(e)}(i),i}
-let H=null;function G(){const t=++p;N(`${j(1)}<div class="hero hidden" id="hero"></div><div class="rows" id="rows"></div><div class="note hidden" id="empty">No hay fotos, vÃ­deos ni audios en esta secciÃ³n.</div>`),z(()=>{v[v.length-1]={
+let H=null;function G(){const t=++p;N(`${j(1)}<div class="hero hidden" id="hero"></div><div class="rows" id="rows"></div><div class="note hidden" id="empty">No hay fotos, v\u00eddeos ni audios en esta secci\u00f3n.</div>`),z(()=>{v[v.length-1]={
 name:"home",fn:G},G()});const n=e("#rows");let o=!1,i=!1,a=!1;(async()=>{let r;try{r=await h.dialogs()}catch(e){return void(n.innerHTML=`<div class="note">${w(S(e))}</div>`)}if(t!==p)return;const s=r.map(e=>{const t=k("div","row hidden")
 ;return n.appendChild(t),t}),c=E(3);await Promise.all(r.map((n,r)=>c(async()=>{if(t!==p)return;let c=[];try{c=await h.media(n,_,{limit:18})}catch(e){}if(t!==p||!c.length)return;i=!0;const d=s[r];d.classList.remove("hidden"),d.dataset.n=n.name,window.__flt(),
 d.innerHTML=`<h2>${w(n.name)} <small>${c.length>=18?"18+":c.length} elementos</small></h2>`;const l=k("div","strip");c.forEach((e,t)=>l.appendChild(q(e,c,t,"audio"===e.kind)));const u=k("div","card f more");if(u.tabIndex=0,
-u.textContent="Ver todo â€º",u.onclick=()=>A("grid",()=>W(n)),l.appendChild(u),d.appendChild(l),!o){const t=c.find(e=>"audio"!==e.kind);t&&(o=!0,async function(t,n,o,i){const a=e("#hero");if(a){a.classList.remove("hidden"),
-a.innerHTML=`<div><h1>${w(t.title)}</h1><p>${w(i.name)}${t.dur?" Â· "+L(t.dur):""}${t.size?" Â· "+C(t.size):""}</p><div class="acts"><button class="btn primary f" id="hp">${"video"===t.kind?"Reproducir":"Ver foto"}</button><button class="btn f" id="hm">Ver todo de este chat</button></div></div>`,
+u.textContent="Ver todo",u.onclick=()=>A("grid",()=>W(n)),l.appendChild(u),d.appendChild(l),!o){const t=c.find(e=>"audio"!==e.kind);t&&(o=!0,async function(t,n,o,i){const a=e("#hero");if(a){a.classList.remove("hidden"),
+a.innerHTML=`<div><h1>${w(t.title)}</h1><p>${w(i.name)}${t.dur?" \u00b7 "+L(t.dur):""}${t.size?" \u00b7 "+C(t.size):""}</p><div class="acts"><button class="btn primary f" id="hp">${"video"===t.kind?"Reproducir":"Ver foto"}</button><button class="btn f" id="hm">Ver todo de este chat</button></div></div>`,
 e("#hp").onclick=()=>Y(n,o),e("#hm").onclick=()=>A("grid",()=>W(i)),document.activeElement&&document.activeElement.classList.contains("f")||e("#hp").focus();try{const n=await t.thumb(!0)
 ;n&&e("#hero")===a&&(a.style.backgroundImage=`url(${n})`)}catch(e){}}}(t,c,c.indexOf(t),n))}if(!a&&!document.activeElement.classList.contains("f")){a=!0;const t=e(".hero .btn")||l.firstChild;t&&t.focus()}}))),
 t!==p||i||e("#empty").classList.remove("hidden")})()}async function W(t){
-N(`${j()}<h1 class="gtitle">${w(t.name)}</h1><div class="grid" id="grid"></div><div class="btns" style="padding:0 3vw 3rem"><button class="btn f hidden" id="more">Cargar mÃ¡s</button></div>`),z(()=>{v.pop(),v.push({name:"grid",fn:()=>W(t)}),
-W(t)});const n=e("#grid"),o=[];let i=null,a=!1;async function r(){if(a)return;e("#more").classList.add("hidden");const r=k("div","note");r.textContent="Cargandoâ€¦",n.parentNode.insertBefore(r,n.nextSibling);let s=[];try{
-s=await h.page(t,_,i,30)}catch(e){}if(r.remove(),!s.length)return a=!0,void(o.length?T("Ya no hay mÃ¡s"):n.innerHTML='<div class="note">No hay elementos en esta secciÃ³n.</div>');const c=o.length;if(s.forEach(e=>o.push(e)),
+N(`${j()}<h1 class="gtitle">${w(t.name)}</h1><div class="grid" id="grid"></div><div class="btns" style="padding:0 3vw 3rem"><button class="btn f hidden" id="more">Cargar m\u00e1s</button></div>`),z(()=>{v.pop(),v.push({name:"grid",fn:()=>W(t)}),
+W(t)});const n=e("#grid"),o=[];let i=null,a=!1;async function r(){if(a)return;e("#more").classList.add("hidden");const r=k("div","note");r.textContent="Cargando\u2026",n.parentNode.insertBefore(r,n.nextSibling);let s=[];try{
+s=await h.page(t,_,i,30)}catch(e){}if(r.remove(),!s.length)return a=!0,void(o.length?T("Ya no hay m\u00e1s"):n.innerHTML='<div class="note">No hay elementos en esta secci\u00f3n.</div>');const c=o.length;if(s.forEach(e=>o.push(e)),
 s.forEach((e,t)=>n.appendChild(q(e,o,c+t,!1))),i=i||{},s.forEach(e=>{const t=e._src||"x";i[t]=Math.min(i[t]||1e12,e.id)}),s.length>=10?e("#more").classList.remove("hidden"):a=!0,!c){const e=n.firstChild;e&&e.classList&&e.focus()}}
 e("#more").onclick=r,r()}let K=null;function X(){if(!K)return;K.dead=!0;try{K.stop&&K.stop()}catch(e){}clearTimeout(K.hideT),K.root.remove();const e=!b&&K.item
 ;K.mediaURL&&(e&&K.cacheable?g.set(K.item.key,K.mediaURL):URL.revokeObjectURL(K.mediaURL)),K.fullURL&&(e?g.set(K.item.key+"#p",K.fullURL):URL.revokeObjectURL(K.fullURL));const t=K.prevFocus;K=null,t&&document.body.contains(t)&&t.focus()}
 function Y(n,o){X();const i=n[o],a=k("div");a.id="viewer",K={root:a,list:n,idx:o,item:i,dead:!1,prevFocus:document.activeElement},document.body.appendChild(a),
-a.innerHTML='<div class="stat" id="vs"></div>\n  <div class="ovl t" id="vt"><div class="ctrls"><button class="btn f" id="vx">âœ• Cerrar</button><b id="vtitle"></b></div></div>\n  <button class="nav l f" id="vprev">â€¹</button><button class="nav r f" id="vnext">â€º</button>',
-e("#vtitle",a).textContent=i.title+(i.chat?"  Â·  "+i.chat:""),e("#vx",a).onclick=X,e("#vprev",a).onclick=()=>Q(-1),e("#vnext",a).onclick=()=>Q(1),o<=0&&e("#vprev",a).classList.add("hidden"),
-o>=n.length-1&&e("#vnext",a).classList.add("hidden"),"photo"===i.kind?async function(t){const n=K;Z("Cargando fotoâ€¦");try{const e=await t.thumb(!0);if(e&&K===n){const t=k("img","full");t.src=e,t.style.filter="blur(3px)",t.id="vimg",
-n.root.insertBefore(t,n.root.firstChild)}}catch(e){}try{const o=g.get(t.key+"#p"),i=o||await t.photo(e=>{K===n&&Z("Cargando fotoâ€¦ "+Math.round(100*e)+"%")});if(K!==n)return void(o||URL.revokeObjectURL(i));n.fullURL=i,g.delete(t.key+"#p")
+a.innerHTML='<div class="stat" id="vs"></div>\n  <div class="ovl t" id="vt"><div class="ctrls"><button class="btn f" id="vx">'+ic("close")+' Cerrar</button><b id="vtitle"></b></div></div>\n  <button class="nav l f" id="vprev">'+ic("left")+'</button><button class="nav r f" id="vnext">'+ic("right")+'</button>',
+e("#vtitle",a).textContent=i.title+(i.chat?"  \u00b7  "+i.chat:""),e("#vx",a).onclick=X,e("#vprev",a).onclick=()=>Q(-1),e("#vnext",a).onclick=()=>Q(1),o<=0&&e("#vprev",a).classList.add("hidden"),
+o>=n.length-1&&e("#vnext",a).classList.add("hidden"),"photo"===i.kind?async function(t){const n=K;Z("Cargando foto\u2026");try{const e=await t.thumb(!0);if(e&&K===n){const t=k("img","full");t.src=e,t.style.filter="blur(3px)",t.id="vimg",
+n.root.insertBefore(t,n.root.firstChild)}}catch(e){}try{const o=g.get(t.key+"#p"),i=o||await t.photo(e=>{K===n&&Z("Cargando foto\u2026 "+Math.round(100*e)+"%")});if(K!==n)return void(o||URL.revokeObjectURL(i));n.fullURL=i,g.delete(t.key+"#p")
 ;let a=e("#vimg",n.root);a||(a=k("img","full"),a.id="vimg",n.root.insertBefore(a,n.root.firstChild)),a.style.filter="",a.src=i,Z(""),setTimeout(()=>{const t=e("#vt",n.root);t&&K===n&&t.classList.add("off")},3e3)}catch(e){
-Z("No se pudo cargar la foto.<br>"+w(S(e)))}}(i):async function(n){const o=K,i="video"===n.kind,a=document.createElement(i?"video":"audio");if(a.playsInline=!0,a.id="vm",a.preload="auto",o.media=a,!i){const e=k("div","aud-art","â™ª")
-;e.id="vart",(()=>{const mm=k("div","aud-meta");mm.innerHTML="<b>"+w(n.title)+"</b><span>"+w(n.chat||"")+"</span>";o.root.appendChild(mm);n.thumb(!0).then(u=>{u&&(e.style.backgroundImage="url("+u+")",e.textContent="")}).catch(()=>{})})(),o.root.insertBefore(e,o.root.firstChild),a.style.display="none"}o.root.insertBefore(a,o.root.firstChild);const r=k("div","ovl b");r.id="vb",
-r.innerHTML='<div class="bar f" id="vbar" tabindex="0"><i class="buf" id="vbuf" style="width:0"></i><i class="pos" id="vpos" style="width:0"></i></div>\n  <div class="tline"><span class="tm" id="vtm">0:00</span><span class="tm" id="vdl"></span></div>\n  <div class="ctrls main"><button class="rb f" id="vpv" aria-label="Anterior">â®</button><button class="rb f" id="vb10" aria-label="AtrÃ¡s 10 segundos">âˆ’10</button><button class="rb big f" id="vpp" aria-label="Pausa">âšâš</button><button class="rb f" id="vf10" aria-label="Adelante 10 segundos">+10</button><button class="rb f" id="vnx" aria-label="Siguiente">â­</button></div>\n  <div class="ctrls sub"><button class="btn f" id="vvm">ðŸ”‰ Vol âˆ’</button><button class="btn f" id="vvp">ðŸ”Š Vol +</button></div></div>',
+Z("No se pudo cargar la foto.<br>"+w(S(e)))}}(i):async function(n){const o=K,i="video"===n.kind,a=document.createElement(i?"video":"audio");if(a.playsInline=!0,a.id="vm",a.preload="auto",o.media=a,!i){const e=k("div","aud-art",ic("note"))
+;e.id="vart",(()=>{const mm=k("div","aud-meta");mm.innerHTML="<b>"+w(n.title)+"</b><span>"+w(n.chat||"")+"</span>";o.root.appendChild(mm);n.thumb(!0).then(u=>{u&&(e.style.backgroundImage="url("+u+")",e.innerHTML="")}).catch(()=>{})})(),o.root.insertBefore(e,o.root.firstChild),a.style.display="none"}o.root.insertBefore(a,o.root.firstChild);const r=k("div","ovl b");r.id="vb",
+r.innerHTML='<div class="bar f" id="vbar" tabindex="0"><i class="buf" id="vbuf" style="width:0"></i><i class="pos" id="vpos" style="width:0"></i></div>\n  <div class="tline"><span class="tm" id="vtm">0:00</span><span class="tm" id="vdl"></span></div>\n  <div class="ctrls main"><button class="rb f" id="vpv" aria-label="Anterior">'+ic("prev")+'</button><button class="rb f" id="vb10" aria-label="Atr\u00e1s 10 segundos">-10</button><button class="rb big f" id="vpp" aria-label="Pausa">'+ic("pause")+'</button><button class="rb f" id="vf10" aria-label="Adelante 10 segundos">+10</button><button class="rb f" id="vnx" aria-label="Siguiente">'+ic("next")+'</button></div>\n  <div class="ctrls sub"><button class="btn f" id="vvm">'+ic("volm")+' Vol -</button><button class="btn f" id="vvp">'+ic("volp")+' Vol +</button></div></div>',
 o.root.appendChild(r);const s=t=>e(t,o.root),c=()=>{a.paused?a.play().catch(()=>{}):a.pause()};function l(e){if(!isFinite(e))return;e=Math.max(0,e);const t=a.duration||0;t&&(e=Math.min(e,t-.1));const n=a.buffered;let i=!1
-;for(let t=0;t<n.length;t++)if(e>=n.start(t)-.05&&e<=n.end(t)+.05){i=!0;break}i||!o.streaming?a.currentTime=e:T("Esa parte aÃºn no se ha descargado")}o.toggle=c,o.seekBy=e=>l(a.currentTime+e),s("#vpp").onclick=c,s("#vpv").onclick=()=>Q(-1),
+;for(let t=0;t<n.length;t++)if(e>=n.start(t)-.05&&e<=n.end(t)+.05){i=!0;break}i||!o.streaming?a.currentTime=e:T("Esa parte a\u00fan no se ha descargado")}o.toggle=c,o.seekBy=e=>l(a.currentTime+e),s("#vpp").onclick=c,s("#vpv").onclick=()=>Q(-1),
 s("#vnx").onclick=()=>Q(1),s("#vvm").onclick=()=>ne(o,-.1),s("#vvp").onclick=()=>ne(o,.1),K.idx<=0&&s("#vpv").classList.add("hidden"),K.idx>=K.list.length-1&&s("#vnx").classList.add("hidden"),s("#vb10").onclick=()=>o.seekBy(-10),
 s("#vf10").onclick=()=>o.seekBy(10),s("#vbar").onclick=e=>{const t=e.currentTarget.getBoundingClientRect();a.duration&&l((e.clientX-t.left)/t.width*a.duration)},function(t){t.root.addEventListener("click",n=>{
 if(n.target.closest("button,.bar"))return;const o=e("#vb",t.root);o&&o.classList.contains("off")?J(t):t.media&&!t.media.paused&&ee(t)})}(o);const u=()=>{if(K!==o)return;const e=a.duration||n.dur||0
 ;s("#vtm").textContent=L(a.currentTime)+" / "+L(e),s("#vpos").style.width=e?a.currentTime/e*100+"%":"0";const t=a.buffered;let i=0;for(let e=0;e<t.length;e++)t.start(e)<=a.currentTime+.5&&(i=Math.max(i,t.end(e)))
-;s("#vbuf").style.width=e?i/e*100+"%":"0"};a.addEventListener("timeupdate",u),a.addEventListener("progress",u),a.addEventListener("durationchange",u),a.addEventListener("play",()=>{s("#vpp").textContent="âšâš",te(o)}),
-a.addEventListener("pause",()=>{s("#vpp").textContent="â–¶",J(o)}),a.addEventListener("ended",()=>{K===o&&K.idx<K.list.length-1&&Q(1)}),a.addEventListener("waiting",()=>{K===o&&Z("Cargandoâ€¦")}),a.addEventListener("playing",()=>{
-K===o&&Z("")}),a.addEventListener("error",()=>{K!==o||o.fellBack||(o.fellBack=!0,async function(e,t){if(K===e){Z("Cambiando a descarga completaâ€¦");try{e.stop&&e.stop(),e.streaming=!1,await re(e,t,t.chunks(),null)}catch(t){
-K===e&&Z("No se pudo reproducir.<br>"+w(S(t)))}}}(o,n))});try{await async function(n,o,i){Z("Conectandoâ€¦");const a=g.get(o.key);if(a)return g.delete(o.key),n.mediaURL=a,n.cacheable=!0,i.src=a,Z(""),void i.play().catch(()=>{})
-;const r=o.chunks()[Symbol.asyncIterator]();n.stop=()=>{try{r.return&&r.return()}catch(e){}};const s=await r.next();if(n.dead)return;if(s.done)throw new Error("Archivo vacÃ­o");const c=s.value
-;if("audio"===o.kind&&/mpeg|mp3/i.test(o.mime||"")&&"MediaSource"in window&&MediaSource.isTypeSupported("audio/mpeg")){try{await ms3(n,o,i,r,c);return}catch(x){if(n.dead)return;n.stop&&n.stop(),n.streaming=!1;try{i.removeAttribute("src"),i.load()}catch(x){}Z("Cambiando a descarga completaâ€¦");return re(n,o,o.chunks()[Symbol.asyncIterator](),null)}}
-if(!(("video"===o.kind||"audio"===o.kind)&&"MediaSource"in window&&window.MP4Box&&(0===o.size||o.size>d)&&/mp4|quicktime|m4v|m4a/i.test(o.mime||"")&&function(e){let t=0;const n=new DataView(e.buffer,e.byteOffset,e.byteLength);for(;t+8<=e.length;){
-let o=n.getUint32(t);const i=String.fromCharCode(e[t+4],e[t+5],e[t+6],e[t+7]);if("moov"===i)return!0;if("mdat"===i)return!1;if(1===o&&t+16<=e.length&&(o=Number(n.getBigUint64(t+8))),o<8)return!1;t+=o}return!1}(c)))return re(n,o,r,c);try{
+;s("#vbuf").style.width=e?i/e*100+"%":"0"};a.addEventListener("timeupdate",u),a.addEventListener("progress",u),a.addEventListener("durationchange",u),a.addEventListener("play",()=>{s("#vpp").innerHTML=ic("pause"),te(o)}),
+a.addEventListener("pause",()=>{s("#vpp").innerHTML=ic("play"),J(o)}),a.addEventListener("ended",()=>{K===o&&K.idx<K.list.length-1&&Q(1)}),a.addEventListener("waiting",()=>{K===o&&Z("Cargando\u2026")}),a.addEventListener("playing",()=>{
+K===o&&Z("")}),a.addEventListener("error",()=>{K!==o||o.fellBack||(o.fellBack=!0,async function(e,t){if(K===e){Z("Cambiando a descarga completa\u2026");try{e.stop&&e.stop(),e.streaming=!1,await re(e,t,t.chunks(),null)}catch(t){
+K===e&&Z("No se pudo reproducir.<br>"+w(S(t)))}}}(o,n))});try{await async function(n,o,i){Z("Conectando\u2026");const a=g.get(o.key);if(a)return g.delete(o.key),n.mediaURL=a,n.cacheable=!0,i.src=a,Z(""),void i.play().catch(()=>{})
+;const r=o.chunks()[Symbol.asyncIterator]();n.stop=()=>{try{r.return&&r.return()}catch(e){}};const s=await r.next();if(n.dead)return;if(s.done)throw new Error("Archivo vac\u00edo");const c=s.value
+;if("audio"===o.kind&&/mpeg|mp3/i.test(o.mime||"")&&"MediaSource"in window&&MediaSource.isTypeSupported("audio/mpeg")){try{await ms3(n,o,i,r,c);return}catch(x){if(n.dead)return;n.stop&&n.stop(),n.streaming=!1;try{i.removeAttribute("src"),i.load()}catch(x){}Z("Cambiando a descarga completa\u2026");return re(n,o,o.chunks()[Symbol.asyncIterator](),null)}}
+if(!(("video"===o.kind||"audio"===o.kind)&&"MediaSource"in window&&window.MP4Box&&(0===o.size||o.size>d)&&/mp4|quicktime|m4v|m4a/i.test(o.mime||"")&&bx(c,o,n)>0))return re(n,o,r,c);try{
 await async function(n,o,i,a,r){const s=new MediaSource;n.streaming=!0,n.mediaURL=URL.createObjectURL(s),i.src=n.mediaURL,await new Promise((e,t)=>{s.addEventListener("sourceopen",e,{once:!0}),setTimeout(()=>t(new Error("MSE no abre")),8e3)
 });const c=MP4Box.createFile(),d={};let l=!1,u=null,f=0,m=0;const h=[],p=e=>{if(e.sb.updating||!e.q.length||"open"!==s.readyState)return;const t=e.q.shift();e.bytes-=t.byteLength;try{e.sb.appendBuffer(t)}catch(n){
 if("QuotaExceededError"===n.name){e.q.unshift(t),e.bytes+=t.byteLength;try{e.sb.remove(0,Math.max(0,i.currentTime-15))}catch(e){}}else u=n}};c.onError=e=>{u=new Error("mp4: "+e)},c.onReady=e=>{try{
 if(!MediaSource.isTypeSupported(e.mime))return void(u=new Error("Formato no compatible con este navegador ("+e.mime+")"));s.duration=e.duration/e.timescale,e.tracks.filter(e=>e.video||e.audio).forEach(e=>{
-const t=(e.video?"video":"audio")+'/mp4; codecs="'+e.codec+'"',n=s.addSourceBuffer(t),o={sb:n,q:[],bytes:0};n.addEventListener("updateend",()=>p(o)),h.push(o),d[e.id]=o,c.setSegmentOptions(e.id,o,{nbrSamples:60})}),
+const t=(e.video?"video":"audio")+'/mp4; codecs="'+e.codec+'"',n=s.addSourceBuffer(t),o={sb:n,q:[],bytes:0};n.addEventListener("updateend",()=>p(o)),h.push(o),d[e.id]=o,c.setSegmentOptions(e.id,o,{nbSamples:25})}),
 c.initializeSegmentation().forEach(e=>{const t=e.user;t.q.push(e.buffer),t.bytes+=e.buffer.byteLength,p(t)}),c.start(),l=!0}catch(e){u=e}},c.onSegment=(e,t,n,o)=>{t.q.push(n),t.bytes+=n.byteLength,p(t);try{c.releaseUsedSamples(e,o)
-}catch(e){}};const v=()=>{const e=i.buffered;let t=i.currentTime;for(let n=0;n<e.length;n++)e.start(n)<=i.currentTime+1&&e.end(n)>t&&(t=e.end(n));return t-i.currentTime},g=()=>h.reduce((e,t)=>e+t.bytes,0);let b=!1;const y=async a=>{
-const r=a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);if(r.fileStart=f,f+=a.byteLength,m+=a.byteLength,c.appendBuffer(r),u)throw u;if(K===n){const t=o.size;Z(i.readyState<3&&!b?"Preparandoâ€¦ "+C(m):"");const a=e("#vdl",n.root)
-;a&&(a.textContent=t?"Descargado "+Math.round(m/t*100)+"%":C(m))}for(l&&!b&&i.buffered.length&&i.buffered.end(0)>1.5&&(b=!0,Z(""),i.play().catch(()=>{J(n),Z("Pulsa OK para reproducir")}));!n.dead&&(v()>75||g()>24e6);)await t(250),w()
-},w=()=>h.forEach(p);for(await y(r);;){const e=await a.next();if(n.dead)return;if(e.done)break;if(await y(e.value),n.dead)return}if(!l)throw new Error("No se pudo leer el inicio del vÃ­deo");c.flush();const k=Date.now()
+}catch(e){}};const v=()=>{const e=i.buffered;let t=i.currentTime;for(let n=0;n<e.length;n++)e.start(n)<=i.currentTime+1&&e.end(n)>t&&(t=e.end(n));return t-i.currentTime},g=()=>h.reduce((e,t)=>e+t.bytes,0);let b=!1;const y=async(a,fs)=>{
+const r=a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);if(r.fileStart=null==fs?f:fs,f=r.fileStart+a.byteLength,m+=a.byteLength,c.appendBuffer(r),u)throw u;if(K===n){const t=o.size;Z(i.readyState<3&&!b?"Preparando\u2026 "+C(m):"");const a=e("#vdl",n.root)
+;a&&(a.textContent=(t?"Descargado "+Math.round(m/t*100)+"%":C(m))+" \u00b7 "+(m/Math.max(1,(Date.now()-n.t0)/1e3)/1e6).toFixed(1)+" MB/s")}for(l&&!b&&i.buffered.length&&i.buffered.end(0)>1.5&&(b=!0,Z(""),i.play().catch(()=>{J(n),Z("Pulsa OK para reproducir")}));!n.dead&&(v()>75||g()>24e6);)await t(250),w()
+},w=()=>h.forEach(p);n.t0=Date.now();if(n.tailOff){n.stop&&n.stop();await y(r,0);Z("Leyendo el final del archivo\u2026");const tb=await o.range(n.tailOff,o.size-n.tailOff);await y(tb,n.tailOff);f=r.length;a=o.chunks(CH,n.tailOff);n.stop=()=>{try{a.return&&a.return()}catch(e){}}}
+for(n.tailOff?0:await y(r);;){const e=await a.next();if(n.dead)return;if(e.done)break;if(await y(e.value),n.dead)return}if(!l)throw new Error("No se pudo leer el inicio del v\u00eddeo");c.flush();const k=Date.now()
 ;for(;!n.dead&&h.some(e=>e.q.length||e.sb.updating)&&Date.now()-k<6e4;)w(),await t(100);if(n.dead)return;try{"open"===s.readyState&&s.endOfStream()}catch(e){}const L=e("#vdl",n.root);L&&(L.textContent="Descarga completa"),b||(b=!0,Z(""),
-i.play().catch(()=>{J(n)}))}(n,o,i,r,c)}catch(e){if(n.dead)return;console.warn("stream failed",e),n.stop&&n.stop(),n.streaming=!1;try{i.removeAttribute("src"),i.load()}catch(e){}Z("Cambiando a descarga completaâ€¦"),
+i.play().catch(()=>{J(n)}))}(n,o,i,r,c)}catch(e){if(n.dead)return;console.warn("stream failed",e),n.stop&&n.stop(),n.streaming=!1;try{i.removeAttribute("src"),i.load()}catch(e){}Z("Cambiando a descarga completa\u2026"),
 await re(n,o,o.chunks()[Symbol.asyncIterator](),null)}}(o,n,a)}catch(e){K!==o||o.dead||Z("No se pudo reproducir.<br>"+w(S(e)))}}(i)}function Q(e){if(!K)return;const t=K.idx+e;t<0||t>=K.list.length||Y(K.list,t)}function Z(t){if(!K)return
 ;const n=e("#vs",K.root);n&&(n.innerHTML=t||"")}function J(t){t&&K===t&&(["#vb","#vt"].forEach(n=>{const o=e(n,t.root);o&&o.classList.remove("off")}),te(t))}function ee(t){t&&K===t&&(t.media&&t.media.paused||["#vb","#vt"].forEach(n=>{
 const o=e(n,t.root);o&&o.classList.add("off")}))}function te(e){clearTimeout(e.hideT),e.hideT=setTimeout(()=>ee(e),3500)}function ne(e,t){const n=e.media;n&&(n.volume=Math.max(0,Math.min(1,Math.round(10*(n.volume+t))/10)),
@@ -4856,7 +4897,7 @@ o.dur>0&&(ms.duration=o.dur);const sb=ms.addSourceBuffer("audio/mpeg");let got=0
 const ap=b=>new Promise((r,j)=>{const ok=()=>{sb.removeEventListener("updateend",ok),r()};sb.addEventListener("updateend",ok);try{sb.appendBuffer(b)}catch(x){sb.removeEventListener("updateend",ok),j(x)}});
 const push=async b=>{try{await ap(b)}catch(x){if("QuotaExceededError"!==x.name)throw x;sb.remove(0,Math.max(0,i.currentTime-15)),await new Promise(r=>sb.addEventListener("updateend",r,{once:!0})),await ap(b)}
 got+=b.length;if(n.dead)return;const d=document.getElementById("vdl");d&&(d.textContent=o.size?"Descargado "+Math.round(got/o.size*100)+"%":C(got));
-go||(Z("Preparandoâ€¦ "+C(got)),i.buffered.length&&i.buffered.end(0)>1.5&&(go=!0,Z(""),i.play().catch(()=>{J(n),Z("Pulsa OK para reproducir")})));
+go||(Z("Preparando\u2026 "+C(got)),i.buffered.length&&i.buffered.end(0)>1.5&&(go=!0,Z(""),i.play().catch(()=>{J(n),Z("Pulsa OK para reproducir")})));
 for(;!n.dead&&i.buffered.length&&i.buffered.end(i.buffered.length-1)-i.currentTime>90;)await t(250)};
 await push(first);for(;;){const x=await a.next();if(n.dead)return;if(x.done)break;await push(x.value);if(n.dead)return}
 try{"open"===ms.readyState&&ms.endOfStream()}catch(x){}go||(go=!0,Z(""),i.play().catch(()=>{J(n)}));const d=document.getElementById("vdl");d&&(d.textContent="Descarga completa")}
@@ -4864,7 +4905,7 @@ async function re(e,t,n,o,i){const a=[];let r=0;const s=t.size||0;e.stop=()=>{tr
 n.return&&n.return()}catch(e){}};const c=t=>{if(a.push(t),r+=t.length,K===e){const e=s?Math.min(99,Math.round(r/s*100)):0;Z((s?"Descargando "+e+"%":"Descargando "+C(r))+(s?" ("+C(r)+" de "+C(s)+")":""))}};for(o&&c(o);;){
 const t=await n.next();if(e.dead)return;if(t.done)break;c(t.value)}if(e.dead)return;const d=new Blob(a,{type:t.mime||"video/mp4"});e.mediaURL=URL.createObjectURL(d),e.cacheable=!0,e.media.src=e.mediaURL,Z("");try{await e.media.play()
 }catch(t){J(e),Z("Pulsa OK para reproducir")}}window.__T&&window.__T({get V(){return K},openViewer:Y,setTV:e=>{s=e,c()},tab:e=>{_=e},enter:()=>{h=window.__B,v=[],A("home",G)}}),window.__B?(h=window.__B,v=[],A("home",G)):async function(){
-const e=o("session");if(!e)return I();N('<div class="note">Conectandoâ€¦</div>');try{if(m=new TG.TelegramClient(new TG.StringSession(e),l,u,{connectionRetries:5,useWSS:!0,deviceModel:"Android TV",appVersion:"1.0",langCode:"es",
+const e=o("session");if(!e)return I();N('<div class="note">Conectando\u2026</div>');try{if(m=new TG.TelegramClient(new TG.StringSession(e),l,u,{connectionRetries:5,useWSS:!0,deviceModel:"Android TV",appVersion:"1.0",langCode:"es",
 systemLangCode:"es"}),U(m),await m.connect(),await m.checkAuthorization())return P();a("session"),I()}catch(e){I(S(e))}}()}();
 </script>
 <script>window.__FIN=1;addEventListener('load',function(){if(!window.__FIN||!window.TG)document.body.innerHTML='<p style="padding:3rem;color:#fff;font:1.2rem system-ui">Archivo incompleto. Vuelve a descargarlo.</p>'})</script>
