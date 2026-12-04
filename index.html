@@ -4819,7 +4819,7 @@ StringSession:Ry.StringSession};window.MP4Box=Dy.default})();
 <script>
 (function(){
 "use strict";
-var API_ID=39098079,API_HASH="5e32da0db863b610b7effe43aa65ca6e",VER="v11";
+var API_ID=39098079,API_HASH="5e32da0db863b610b7effe43aa65ca6e",VER="v13";
 var qs=new URLSearchParams(location.search);
 function lsg(k){try{return localStorage.getItem("tgtv."+k)}catch(e){return null}}
 function lss(k,v){try{localStorage.setItem("tgtv."+k,v)}catch(e){}}
@@ -5847,7 +5847,7 @@ function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/
 function renderShell(){
  setHTML('<div id="top"></div><div id="main"></div>');
  var tp=$("#top");
- [["chats","Chats"],["media","Medios"],["set","Ajustes"]].forEach(function(t){
+ [["chats","Chats"],["media","Medios"],["tv","TV y radio"],["set","Ajustes"]].forEach(function(t){
   var b=h("button","tab f");
   b.textContent=t[1];b.dataset.t=t[0];
   b.onclick=function(){showTab(t[0])};
@@ -5860,6 +5860,7 @@ function showTab(t){
  $$("#top .tab").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});
  if(t==="chats")viewChats();
  else if(t==="media")viewMedia2();
+ else if(t==="tv")viewTV();
  else viewSettings()}
 var FLT=[["all","Todo","all"],["chat","Chats","chat"],["group","Grupos","group"],["chan","Canales","chan"],["bot","Bots","bot"]];
 function viewChats(){
@@ -6179,11 +6180,23 @@ function openLP(url,title,list,idx){
   g("#lptm").textContent=fin?fmtT(el.currentTime)+" / "+fmtT(el.duration):(el.currentTime>0?"EN DIRECTO  "+fmtT(el.currentTime):"EN DIRECTO");
   g("#lpb10").style.visibility=g("#lpf10").style.visibility=fin?"":"hidden"},500);
  lpShow(k);
- if(k.list)lpPlayIdx(k,k.idx);else lpLoad(k,url,k.title)}
+ if(k.list&&k.idx<0){
+  k.idx=0;k.page=0;k.groups=null;k.view=null;k.grp=null;k.q="";k.seq=null;
+  lpStat("");setEng(k,"Lista: "+k.list.length+" canales");
+  g("#lplist").classList.remove("hidden");g("#lpnx").classList.remove("hidden");
+  lpList(k,true)}
+ else if(k.list)lpPlayIdx(k,k.idx);else lpLoad(k,url,k.title)}
 function lpPlayIdx(k,i){
  if(!k.list||i<0||i>=k.list.length)return;
- k.idx=i;
+ k.idx=i;k.alt=0;
  var e=k.list[i];
+ if(e.np){
+  lpStop(k);k.gen++;k.engBusy=false;k.failed=true;k.cur=e.web||e.url||"";
+  $("#lptitle",k.root).textContent=e.title||"";$("#lpname",k.root).textContent=e.title||"";
+  $("#lpsub",k.root).textContent=(e.grp||"");
+  setEng(k,"");$("#lpart",k.root).classList.add("hidden");$("#lpname",k.root).classList.add("hidden");
+  lpStat("Este canal no tiene emisi\u00f3n que se pueda ver aqu\u00ed.<br><small>Solo se ve en su web o en YouTube. Usa 'Abrir fuera'.</small>");
+  lpShow(k);return}
  lpLoad(k,e.url,e.title||urlHost(e.url))}
 function lpStep(k,d){
  if(!k.list)return toast("No hay m\u00e1s canales en esta lista",1500);
@@ -6201,16 +6214,41 @@ function lpVol(k,d){
  e.muted=false;
  e.volume=Math.max(0,Math.min(1,Math.round(10*(e.volume+d))/10));
  toast("Volumen "+Math.round(100*e.volume)+"%",900);lpShow(k)}
+/* ===== v12: puente CORS (Cloudflare Worker propio) ===== */
+function pxCfg(){var u=(lsg("pxurl")||"").trim();if(!/^https:\/\/[^\s]+$/i.test(u))return null;return {u:u,t:(lsg("pxtok")||"").trim()}}
+function pxWrap(u){var c=pxCfg();if(!c)return u;return c.u+(c.u.indexOf("?")<0?"?":"&")+"url="+encodeURIComponent(u)+(c.t?"&token="+encodeURIComponent(c.t):"")}
 function lpFail(k,msg){
  if(LP!==k)return;
+ var px=pxCfg(),u0=k.cur||k.url,ttl=($("#lptitle",k.root)||{}).textContent||"";
+ if(px&&!k.px&&!k.pxAuto&&(k.corsHint||/^http:/i.test(u0))){
+  k.pxAuto=true;
+  lpStat("Probando con el puente...");
+  lpLoad(k,u0,ttl,true);
+  return}
+ var e0=k.list&&k.list[k.idx];
+ if(e0&&e0.alts&&(k.alt||0)<e0.alts.length){
+  var nx0=e0.alts[k.alt||0];k.alt=(k.alt||0)+1;
+  lpStat("Probando otra fuente del canal...");
+  lpLoad(k,nx0,ttl);
+  return}
  k.failed=true;
  var hint="";
  var u=k.cur||k.url;
  if(/^http:/i.test(u)&&location.protocol==="https:")hint="<br><small>El enlace es http y esta app es https: el sistema lo puede bloquear.</small>";
- else if(k.corsHint)hint="<br><small>El servidor no permite leerlo desde aqu\u00ed (CORS).</small>";
- lpStat(esc(msg)+hint+"<br><small>Prueba con otro enlace o con 'Abrir fuera'.</small>");
+ else if(k.corsHint)hint="<br><small>El servidor lo bloquea o est\u00e1 fuera de servicio"+(k.hlsWhy?" ("+esc(k.hlsWhy)+")":"")+".</small>";else if(k.hlsWhy)hint="<br><small>("+esc(k.hlsWhy)+")</small>";
+ if(k.px)hint+="<br><small>Tambi\u00e9n fall\u00f3 con el puente.</small>";
+
+ lpStat(esc(msg)+hint+"<br><small>Prueba con otro canal.</small>");
  var l=$("#lplist",k.root);
- lpShow(k)}
+ lpShow(k);
+ var se=$("#lps",k.root);
+ if(se&&px&&!k.px){
+  var pb=h("button","btn f");
+  pb.textContent="Probar con el puente";
+  pb.style.pointerEvents="auto";pb.style.marginTop=".6rem";
+  pb.onclick=function(){k.pxAuto=true;lpLoad(k,u0,ttl,true)};
+  se.appendChild(document.createElement("br"));se.appendChild(pb);
+  try{pb.focus()}catch(e){}}}
 function setEng(k,t){
  k.eng=t;
  var e=$("#lpeng",k.root);
@@ -6293,12 +6331,14 @@ async function lpProbe(k,u){
   clearTimeout(tm);
   return res}
  catch(e){clearTimeout(tm);return {err:String(e&&e.message||e)}}}
-async function lpLoad(k,src,title){
+async function lpLoad(k,src,title,viaPx){
  if(LP!==k)return;
  var gen=++k.gen;
  lpStop(k);
  k.failed=false;k.corsHint=false;k.engBusy=true;
- k.cur=src;k.vod=false;
+ if(!viaPx)k.pxAuto=false;
+ k.px=!!(viaPx&&pxCfg());
+ k.cur=src;k.vod=false;k.hlsWhy="";
  $("#lptitle",k.root).textContent=title||"";$("#lpname",k.root).textContent=title||"";
  var sq=k.list?(k.seq||null):null,ps=sq?sq.indexOf(k.idx):k.idx,ln=sq?sq.length:(k.list?k.list.length:0);
  $("#lpsub",k.root).textContent=(k.list&&k.list[k.idx]&&k.list[k.idx].grp?k.list[k.idx].grp+"  ":"")+urlHost(src)+(k.list?"  ("+(ps+1)+" de "+ln+")":"");
@@ -6308,11 +6348,16 @@ async function lpLoad(k,src,title){
  setEng(k,"");
  lpStat("Conectando...");
  var u=src;
- if(location.protocol==="https:"&&/^http:/i.test(u)){u=u.replace(/^http:/i,"https:");k.cur=src}
- var ext=urlExt(u),el=k.el;
+ if(k.px)u=pxWrap(src);
+ else if(location.protocol==="https:"&&/^http:/i.test(u)){u=u.replace(/^http:/i,"https:");k.cur=src}
+ var ext=urlExt(src),el=k.el;
  var kind=null,list=null;
- if(AUD_RE.test(urlPath(u))||VID_RE.test(urlPath(u)))kind="direct";
+ if(AUD_RE.test(urlPath(src))||VID_RE.test(urlPath(src)))kind="direct";
  else if(ext==="ts"||ext==="flv")kind=ext;
+ else if(ext==="m3u8"&&k.list&&k.list[k.idx]&&k.list[k.idx].hls)kind="hls";
+ else if(tdtKind(src)){
+  try{list=await tdtFetch(tdtKind(src))}catch(e){k.engBusy=false;return lpFail(k,"No se pudo cargar la lista de TDTChannels. Revisa la conexi\u00f3n.")}
+  if(LP!==k||k.gen!==gen)return}
  else{
   var pr=await lpProbe(k,u);
   if(LP!==k||k.gen!==gen)return;
@@ -6320,14 +6365,14 @@ async function lpLoad(k,src,title){
    var tx=pr.text;
    if(/^\s*#EXTM3U/i.test(tx)||/#EXT-X-/.test(tx)){
     if(/#EXT-X-(STREAM-INF|TARGETDURATION|MEDIA-SEQUENCE|PLAYLIST-TYPE|VERSION)/.test(tx))kind="hls";
-    else list=parseM3U(tx,u)}
+    else list=parseM3U(tx,src)}
    else if(/\[playlist\]/i.test(tx))list=parsePLS(tx);
-   else if(/^https?:\/\//im.test(tx))list=parseM3U(tx,u);
+   else if(/^https?:\/\//im.test(tx))list=parseM3U(tx,src);
    if(!kind&&(!list||!list.length)){k.engBusy=false;return lpFail(k,"La lista est\u00e1 vac\u00eda o no se entiende.")}}
   else if(pr.err){
    k.corsHint=true;
    if(ext==="m3u8")kind="hls";
-   else if(ext==="m3u"||ext==="pls"){k.engBusy=false;return lpFail(k,"No se pudo leer la lista m3u.")}
+   else if(ext==="m3u"||ext==="pls"){k.engBusy=false;k.corsHint=false;return lpFail(k,"El servidor de esa lista no deja leerla desde la app. Si est\u00e1 en GitHub, usa el enlace raw.githubusercontent.com.")}
    else kind="direct"}
   else{
    var ct=pr.ct||"";
@@ -6370,7 +6415,7 @@ function lpHls(k,u,gen){
    hl.on(Hls.Events.ERROR,function(ev,d){
     if(LP!==k||k.gen!==gen||!d.fatal)return;
     if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&fixed<2){fixed++;hl.recoverMediaError();return}
-    if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&!k.triedNative){
+    if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&!k.triedNative&&!/Android/i.test(navigator.userAgent)){
      k.triedNative=true;k.corsHint=true;
      try{hl.destroy()}catch(e){}
      k.hls=null;
@@ -6378,7 +6423,7 @@ function lpHls(k,u,gen){
      el.src=u;k.engBusy=false;
      el.play().catch(noop);res();return}
     k.engBusy=false;
-    lpFail(k,"No se pudo reproducir el HLS ("+(d.details||d.type)+").");res()});
+    k.hlsWhy=(d.details||d.type)+(d.response&&d.response.code?" "+d.response.code:"");k.corsHint=(d.type===Hls.ErrorTypes.NETWORK_ERROR&&!(d.response&&d.response.code));lpFail(k,"Este canal no se puede ver desde aqu\u00ed ahora mismo.");res()});
    k.triedNative=false;
    hl.loadSource(u);hl.attachMedia(el)}
   else if(el.canPlayType("application/vnd.apple.mpegurl")){
@@ -6407,6 +6452,86 @@ function lpTs(k,u,gen,type){
    if(pr&&pr.catch)pr.catch(noop);
    res()}
   else{lpDirect(k,u,gen);res()}})}
+/* ===== v13: listas publicas sin puente ===== */
+var TDT={tv:["https://raw.githubusercontent.com/LaQuay/TDTChannels/master/TELEVISION.md","https://cdn.jsdelivr.net/gh/LaQuay/TDTChannels@master/TELEVISION.md"],
+ radio:["https://raw.githubusercontent.com/LaQuay/TDTChannels/master/RADIO.md","https://cdn.jsdelivr.net/gh/LaQuay/TDTChannels@master/RADIO.md"]};
+function tdtKind(u){
+ var m=/^https?:\/\/(?:www\.)?tdtchannels\.com\/lists\/(tv|radio|tvradio)\.(?:m3u8?|json)(?:[?#]|$)/i.exec(u||"");
+ return m?m[1].toLowerCase():""}
+function tdtParse(md){
+ var out=[],h2="",h3="";
+ md.split(/\r?\n/).forEach(function(l){
+  var m;
+  if(/^###\s/.test(l)){h3=l.replace(/^###\s+/,"").trim();return}
+  if(/^##\s/.test(l)){h2=l.replace(/^##\s+/,"").trim();h3="";return}
+  if(l.charAt(0)!=="|")return;
+  var c=l.split("|");
+  if(c.length<5)return;
+  var name=c[1].replace(/\\/g,"").trim();
+  if(!name||/^[-\s:]+$/.test(name)||/^(Canal|Emisoras?)$/i.test(name))return;
+  var ls=[],re=/\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g,x;
+  while((x=re.exec(c[2]||""))){
+   if(/youtube/i.test(x[1])||/youtu\.?be/i.test(x[2]))continue;
+   ls.push(x[2].replace(/\[[A-Z_]+\]/g,"").replace(/&amp;/g,"&"))}
+  var w=/\]\((https?:\/\/[^\s)]+)\)/.exec(c[3]||""),lg=/\]\((https?:\/\/[^\s)]+)\)/.exec(c[4]||"");
+  var g=h3||h2;
+  var e={title:name,grp:g,s:(name+" "+g).toLowerCase()};
+  if(w)e.web=w[1];
+  if(lg)e.logo=lg[1];
+  if(ls.length){e.url=ls[0];if(ls.length>1)e.alts=ls.slice(1);e.hls=/\.m3u8(\?|$)/i.test(e.url)}
+  else{e.np=true;e.url=e.web||"https://www.tdtchannels.com/"}
+  out.push(e)});
+ return out}
+async function tdtFetch(kind){
+ var ks=kind==="tvradio"?["tv","radio"]:[kind],all=[];
+ for(var i=0;i<ks.length;i++){
+  var k=ks[i],txt=null;
+  for(var j=0;j<TDT[k].length&&txt==null;j++){
+   try{
+    var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},15000);
+    var r=await fetch(TDT[k][j],{signal:ac.signal});clearTimeout(tm);
+    if(r.ok){txt=await r.text();if(txt.length<2000)txt=null}}catch(e){}}
+  if(txt!=null){try{localStorage.setItem("tgtv.lc."+k,txt)}catch(e){}}
+  else txt=lsg("lc."+k);
+  if(txt==null)throw new Error("sin conexion");
+  all=all.concat(tdtParse(txt))}
+ if(!all.length)throw new Error("vacia");
+ return all}
+async function tvOpen(kind,title){
+ var st=$("#tvst");
+ if(st){st.style.display="block";st.textContent="Cargando "+title+"..."}
+ try{
+  var list;
+  if(kind==="iptv"){
+   var txt=null,us=["https://iptv-org.github.io/iptv/countries/es.m3u","https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/streams/es.m3u"];
+   for(var i=0;i<us.length&&txt==null;i++){
+    try{var r=await fetch(us[i]);if(r.ok)txt=await r.text()}catch(e){}}
+   if(txt==null)throw new Error("sin conexion");
+   list=parseM3U(txt,us[0])}
+  else list=await tdtFetch(kind);
+  if(!list.length)throw new Error("vacia");
+  if(st)st.style.display="none";
+  openLP(list[0].url,title,list,-1)}
+ catch(e){if(st){st.style.display="block";st.textContent="No se pudo cargar la lista. Revisa la conexi\u00f3n a Internet e int\u00e9ntalo otra vez."}}}
+function viewTV(){
+ var mn=$("#main");
+ mn.innerHTML='<div class="set"><h2>Televisi\u00f3n y radio</h2>'+
+  '<p>Toca una lista para ver sus canales por grupos. No hace falta configurar nada.</p><div id="tvb"></div>'+
+  '<h2>Otra lista o enlace</h2><p>Pega un enlace .m3u o .m3u8 y toca Abrir.</p>'+
+  '<input class="srch f" id="tvu" type="url" placeholder="https://..." autocomplete="off" autocapitalize="off" spellcheck="false">'+
+  '<div id="tvo"></div><pre class="dg" id="tvst" style="display:none"></pre></div>';
+ var bx=$("#tvb"),first=null;
+ [["tv","TDTChannels: Televisi\u00f3n"],["radio","TDTChannels: Radio"],["tvradio","TDTChannels: TV y Radio"],["iptv","IPTV-org: Espa\u00f1a"]].forEach(function(s){
+  var b=h("button","btn f");
+  b.textContent=s[1];b.onclick=function(){tvOpen(s[0],s[1])};bx.appendChild(b);if(!first)first=b});
+ var o=h("button","btn f");o.textContent="Abrir";
+ o.onclick=function(){
+  var u=($("#tvu").value||"").trim();
+  if(!/^https?:\/\/\S+$/i.test(u)){var st=$("#tvst");st.style.display="block";st.textContent="Pega un enlace que empiece por http:// o https://";return}
+  openLP(u,urlHost(u))};
+ $("#tvo").appendChild(o);
+ try{wireInput($("#tvu"),{})}catch(e){}
+ if(isTV&&first)first.focus()}
 function lpBuild(k){
  if(k.groups)return;
  var map={},gs=[];
@@ -6733,9 +6858,36 @@ function openPick(){
  all.focus()}
 function viewSettings(){
  var mn=$("#main");
- mn.innerHTML='<div class="set"><h2>Ajustes</h2><div id="sbtn"></div><h2>Diagn\u00f3stico</h2>'+
+ mn.innerHTML='<div class="set"><h2>Ajustes</h2><div id="sbtn"></div>'+
+  '<div id="adv" class="hidden"><h2>Avanzado: puente propio</h2>'+
+  '<p>Solo si sabes lo que haces. Si un enlace falla por CORS, la app lo prueba a trav\u00e9s de tu puente (Cloudflare Worker).</p>'+
+  '<input class="srch f" id="pxu" type="url" placeholder="https://mi-puente.tuusuario.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+  '<input class="srch f" id="pxt" type="text" placeholder="Clave del puente (opcional)" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+  '<div id="pxb"></div><pre class="dg" id="pxs" style="display:none"></pre></div>'+
+  '<h2>Diagn\u00f3stico</h2>'+
   '<p>Si un video no va, abre el video, toca Info y manda una captura. Aqu\u00ed abajo sale lo \u00faltimo.</p>'+
   '<div id="stest"></div><pre class="dg" id="sdg"></pre></div>';
+ var pxu=$("#pxu"),pxt=$("#pxt"),pxs=$("#pxs"),pxb=$("#pxb");
+ pxu.value=lsg("pxurl")||"";pxt.value=lsg("pxtok")||"";
+ var pxsay=function(t){pxs.style.display="block";pxs.textContent=t};
+ var pxsave=function(){
+  var v=pxu.value.trim().replace(/\/+$/,""),t=pxt.value.trim();
+  if(v&&!/^https:\/\/[^\s]+$/i.test(v)){pxsay("La direcci\u00f3n debe empezar por https://");return false}
+  if(v)lss("pxurl",v);else lsd("pxurl");
+  if(t)lss("pxtok",t);else lsd("pxtok");
+  pxu.value=v;return true};
+ var pxm=function(txt,fn){var b=h("button","btn f");b.textContent=txt;b.onclick=fn;pxb.appendChild(b);return b};
+ pxm("Guardar puente",function(){if(pxsave())pxsay(lsg("pxurl")?"Puente guardado.":"Puente borrado.")});
+ pxm("Probar puente",async function(){
+  if(!pxsave())return;
+  if(!pxCfg()){pxsay("Primero pega la direcci\u00f3n del Worker.");return}
+  pxsay("Probando...");
+  try{
+   var r=await fetch(pxWrap("https://example.com/"));
+   var tx=await r.text();
+   pxsay(r.ok&&/Example Domain/i.test(tx)?"El puente funciona.":"El puente respondi\u00f3 "+r.status+(r.status===403?" (clave incorrecta)":"")+".")}
+  catch(e){pxsay("No se pudo conectar con el puente. Revisa la direcci\u00f3n.")}});
+ pxm("Borrar puente",function(){pxu.value="";pxt.value="";pxsave();pxsay("Puente borrado.")});
  var bx=$("#sbtn");
  var mk=function(txt,fn,cls){
   var b=h("button","btn f "+(cls||""));
@@ -6745,6 +6897,8 @@ function viewSettings(){
  mk("Modo: "+(isTV?"TV":"M\u00f3vil"),function(){isTV=!isTV;lss("tv",isTV?"1":"0");applyMode();viewSettings()});
  mk("Emojis en mensajes: "+(lsg("emoji")==="0"?"no":"s\u00ed"),function(){
   lss("emoji",lsg("emoji")==="0"?"1":"0");viewSettings()});
+ mk("Opciones avanzadas",function(){$("#adv").classList.toggle("hidden")});
+ if(pxCfg())$("#adv").classList.remove("hidden");
  mk("Probar velocidad",function(){
   var it=pickTestItem();
   if(!it){toast("Abre antes la secci\u00f3n Medios para tener un video");return}
