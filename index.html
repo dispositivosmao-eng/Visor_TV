@@ -4830,7 +4830,7 @@ StringSession:Ry.StringSession};window.MP4Box=Dy.default})();
 <script>
 (function(){
 "use strict";
-var API_ID=39098079,API_HASH="5e32da0db863b610b7effe43aa65ca6e",VER="v14";
+var API_ID=39098079,API_HASH="5e32da0db863b610b7effe43aa65ca6e",VER="v15";
 var qs=new URLSearchParams(location.search);
 function lsg(k){try{return localStorage.getItem("tgtv."+k)}catch(e){return null}}
 function lss(k,v){try{localStorage.setItem("tgtv."+k,v)}catch(e){}}
@@ -4969,7 +4969,7 @@ async function growPool(p,dc,want,cx){
  if(p.adding||typeof m._createExportedSender!=="function")return;
  p.adding=true;
  try{
-  while(p.list.length<want&&p.fail<2&&!cx.dead){
+  while(p.list.length<want&&p.fail<4&&!cx.dead){
    try{
     var s=await addSender(dc);
     p.list.push(s);
@@ -4995,8 +4995,8 @@ function releasePools(){
    p.list.slice(1).forEach(function(s){try{s.disconnect()}catch(e){}});
    p.list=p.list.slice(0,1);p.fail=0},20000)})}
 function mkCx(item,msg,dc){
- return{doc:item._doc,msg:msg,dc:dc||item._doc.dcId,dead:false,conns:1,maxConns:4,
-  fixedPar:0,bytes:0,t0:Date.now(),first:0,samples:[],errs:[],retries:0,note:"",onDiag:null}}
+ return{doc:item._doc,msg:msg,dc:dc||item._doc.dcId,dead:false,conns:1,maxConns:6,
+  fixedPar:0,bytes:0,lastByte:Date.now(),hedges:0,t0:Date.now(),first:0,samples:[],errs:[],retries:0,note:"",onDiag:null}}
 function cxSpeed(cx){
  var now=Date.now(),a=cx.samples,tot=0,i=a.length-1;
  while(i>=0&&now-a[i].t<4000){tot+=a[i].b;i--}
@@ -5012,12 +5012,15 @@ async function gpart(cx,off,lim){
    var loc=new TG.Api.InputDocumentFileLocation({id:d.id,accessHash:d.accessHash,
     fileReference:d.fileReference,thumbSize:""});
    var t0=Date.now();
-   var r=await m.invokeWithSender(new TG.Api.upload.GetFile(
-    {location:loc,offset:bigOff(d,off),limit:lim}),s);
+   var r=await Promise.race([
+    m.invokeWithSender(new TG.Api.upload.GetFile(
+     {location:loc,offset:bigOff(d,off),limit:lim}),s),
+    sleep(18000).then(function(){throw new Error("trozo tardo mas de 18 s")})]);
    if(r&&r.className==="upload.FileCdnRedirect")throw new Error("Telegram pidio CDN (no compatible)");
    if(!r||!r.bytes)throw new Error("Respuesta vacia");
    var n=r.bytes.length;
    cx.bytes+=n;
+   cx.lastByte=Date.now();
    cx.samples.push({t:Date.now(),b:n});
    if(cx.samples.length>400)cx.samples.shift();
    if(!cx.first)cx.first=Date.now()-t0;
@@ -5035,14 +5038,28 @@ async function gpart(cx,off,lim){
    if(x&&x.seconds&&tries<6){await sleep(Math.min(x.seconds,30)*1000);tries++;continue}
    if(tries++<5){cx.retries++;await sleep(400*tries);continue}
    throw x}}}
+function gpartH(cx,o,lim){
+ return new Promise(function(res,rej){
+  var settled=false,fails=0,started=1;
+  var ok=function(b){if(!settled){settled=true;res(b)}};
+  var bad=function(e){fails++;if(!settled&&fails>=started){settled=true;rej(e)}};
+  gpart(cx,o,lim).then(ok,bad);
+  var chk=function(){
+   if(settled||cx.dead)return;
+   if((cx.conns||1)>=2&&Date.now()-(cx.lastByte||0)>=2500){
+    started=2;cx.hedges++;
+    gpart(cx,o,lim).then(ok,bad);
+    return}
+   setTimeout(chk,1500)};
+  setTimeout(chk,2500)})}
 async function*pdl(cx,o0,end){
  var q=[],nx=o0;
  for(;;){
-  var P=cx.fixedPar||Math.min(16,Math.max(4,cx.conns*3));
+  var P=cx.fixedPar||Math.min(20,Math.max(4,cx.conns*3));
   while(q.length<P&&nx<end&&!cx.dead){
    var o=nx;
    nx+=CH;
-   var p=gpart(cx,o,CH);
+   var p=gpartH(cx,o,CH);
    p.catch(noop);
    q.push([o,p])}
   if(!q.length)return;
@@ -5182,7 +5199,7 @@ function diagLines(k){
   var sp=cxSpeed(cx),av=cx.bytes/Math.max(1,(Date.now()-cx.t0)/1000);
   L.push("Bajado: "+fmtB(cx.bytes)+(it.size?" ("+Math.round(cx.bytes/it.size*100)+"%)":"")+
    " | ahora "+(sp/1e6).toFixed(2)+" MB/s | media "+(av/1e6).toFixed(2)+" MB/s");
-  L.push("Primer trozo: "+(d.ttfb||cx.first||"?")+" ms | reintentos: "+cx.retries)}
+  L.push("Primer trozo: "+(d.ttfb||cx.first||"?")+" ms | reintentos: "+cx.retries+" | duplicados: "+cx.hedges)}
  if(d.codecs)L.push("Codecs: "+d.codecs);
  L.push(supText());
  if(d.warn)L.push("Aviso: "+d.warn);
@@ -5575,18 +5592,19 @@ async function streamMp4(k,first,tail){
  await new Promise(function(r,j){
   ms.addEventListener("sourceopen",r,{once:true});
   setTimeout(function(){j(new Error("MSE no abre"))},8000)});
- var mp=MP4Box.createFile(),sbs=[],ready=false,err=null,fpos=0,got=0,started=false,maxAhead=60,lastTrim=0,doneDl=false;
+ var mp=MP4Box.createFile(),sbs=[],ready=false,err=null,fpos=0,got=0,started=false,maxAhead=60,lastTrim=0,doneDl=false,saBase=4;
  k.rebuf=false;
- var startAhead=function(){var d=ms.duration;return isFinite(d)&&d>0?Math.min(8,d*.5):8};
+ var startAhead=function(){var d=ms.duration;return isFinite(d)&&d>0?Math.min(saBase,d*.5):saBase};
  var resume=function(){
   if(!k.rebuf||k.dead)return;
-  if(ahead()>=Math.min(10,startAhead()+2)||doneDl){
+  if(ahead()>=Math.min(6,startAhead()+2)||doneDl){
    k.rebuf=false;setStat("");
    el.play().catch(function(){showCtl(k)})}};
  k.resumeCheck=resume;
  el.addEventListener("waiting",function(){
   if(k.dead||!started||doneDl||el.ended)return;
   if(ahead()<1&&!k.rebuf){
+   saBase=Math.max(saBase,7);
    k.rebuf=true;
    try{el.pause()}catch(e){}
    setStat("Cargando un poco m\u00e1s para no cortarse...")}});
