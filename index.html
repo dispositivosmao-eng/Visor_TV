@@ -217,6 +217,15 @@ html:not(.wide) #det .hero{left:0;bottom:55%;opacity:.7}
 .lplist .it img{width:2.2rem;height:2.2rem;object-fit:contain;border-radius:.3rem;background:#0006;flex:none}
 .lplist .it b.gc{font-weight:400;color:var(--mut);font-size:.8rem;flex:none}
 .lplist .gh{color:var(--mut);font-size:.8rem;padding:.1rem .2rem}
+.apkc{display:block;margin:.3rem 0;padding:.6rem .8rem;border-radius:.9rem;background:#ffffff14;min-width:14rem}
+.apkc .ah{display:flex;align-items:center;gap:.5rem;font-weight:700}
+.apkc .ah span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apkc .as{font-size:.8rem;opacity:.75;margin:.15rem 0 .4rem}
+.apkc .ab{display:flex;flex-wrap:wrap;gap:.4rem}
+.apkc .ab .btn{min-height:2.4rem;padding:.4rem .9rem;font-size:.9rem}
+.apkc .bar{height:.4rem;border-radius:.3rem;background:#ffffff26;margin:.3rem 0;overflow:hidden}
+.apkc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8fa8ff,#b183ff)}
+.apkc .ai{white-space:pre-wrap;font-size:.8rem;margin-top:.4rem;opacity:.9}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -4830,7 +4839,7 @@ StringSession:Ry.StringSession};window.MP4Box=Dy.default})();
 <script>
 (function(){
 "use strict";
-var API_ID=39098079,API_HASH="5e32da0db863b610b7effe43aa65ca6e",VER="v17";
+var API_ID=39098079,API_HASH="5e32da0db863b610b7effe43aa65ca6e",VER="v18";
 var qs=new URLSearchParams(location.search);
 function lsg(k){try{return localStorage.getItem("tgtv."+k)}catch(e){return null}}
 function lss(k,v){try{localStorage.setItem("tgtv."+k,v)}catch(e){}}
@@ -6833,6 +6842,59 @@ function lpKey(e){
  return false}
 
 window.__LP={openLP:openLP,addLinks:addLinks,h:h};
+
+var APKRE=/\.apk$/i,APKMIME="application/vnd.android.package-archive";
+function apkInfo(x){
+ var md=x&&x.media;
+ if(!md||md.className!=="MessageMediaDocument"||!md.document||md.document.className!=="Document")return null;
+ var d=md.document,fa=(d.attributes||[]).find(isCls("DocumentAttributeFilename"));
+ var fn=fa?fa.fileName:"";
+ if(!(APKRE.test(fn)||d.mimeType===APKMIME))return null;
+ return{fname:cn(fn)||"app.apk",size:Number(d.size.toString()),mime:APKMIME,dc:d.dcId,_doc:d,_msg:x,kind:"apk"}}
+function apkCard(x,ai){
+ var c=h("div","apkc");
+ c.innerHTML='<div class="ah">'+ic("file")+'<span></span></div><div class="as"></div><div class="bar hidden"><i></i></div><div class="ab"></div><div class="ai hidden"></div>';
+ $(".ah span",c).textContent=ai.fname;
+ $(".as",c).textContent="Aplicaci\u00f3n Android (APK) - "+fmtB(ai.size);
+ var ab=$(".ab",c),inf=$(".ai",c),bar=$(".bar",c),bi=$("i",bar),st=$(".as",c);
+ var blobUrl=null,blobFile=null;
+ var mk=function(t,fn){var b=h("button","btn f");b.textContent=t;b.onclick=fn;ab.appendChild(b);return b};
+ var steps="Para instalar:\n1) Abre el archivo desde Descargas (o con Downloader / un administrador de archivos).\n2) Si Android pregunta, activa 'Instalar apps desconocidas' para esa app (Ajustes > Seguridad o Apps).\n3) Pulsa Instalar. Instala solo APK de gente que conozcas.";
+ var info=function(t){inf.classList.remove("hidden");inf.textContent=t};
+ var bd=mk("Descargar e instalar",async function(){
+  bd.disabled=true;bar.classList.remove("hidden");
+  var cx=mkCx(ai,ai._msg),parts=[],got=0;
+  try{
+   for await(var b of pdl(cx,0,ai.size)){
+    parts.push(b);got+=b.length;
+    bi.style.width=Math.min(100,Math.round(got/Math.max(1,ai.size)*100))+"%";
+    st.textContent="Descargando "+Math.round(got/Math.max(1,ai.size)*100)+"% ("+fmtB(got)+") "+(cxSpeed(cx)/1e6).toFixed(1)+" MB/s"}
+   var bl=new Blob(parts,{type:APKMIME});
+   blobUrl=URL.createObjectURL(bl);
+   try{blobFile=new File([bl],ai.fname,{type:APKMIME})}catch(e){blobFile=null}
+   var a=document.createElement("a");
+   a.href=blobUrl;a.download=ai.fname;
+   document.body.appendChild(a);a.click();a.remove();
+   st.textContent="Descargado: "+ai.fname+" ("+fmtB(got)+")";
+   bd.textContent="Descargar otra vez";
+   info("Si el aparato lo permiti\u00f3, el archivo qued\u00f3 en Descargas. Si no ves que se guard\u00f3, prueba 'Abrir' o 'Compartir'; algunos aparatos no dejan guardar desde esta app.\n"+steps);
+   op.classList.remove("hidden");
+   if(blobFile&&navigator.canShare&&navigator.canShare({files:[blobFile]}))sh.classList.remove("hidden");
+   bi.style.width="100%"}
+  catch(e){st.textContent="Error al descargar: "+friendly(e);bar.classList.add("hidden")}
+  releasePools();
+  bd.disabled=false});
+ var op=mk("Instalar (abrir archivo)",function(){
+  if(!blobUrl)return;
+  try{window.open(blobUrl,"_blank")||(location.href=blobUrl)}catch(e){}
+  info("Si no se abre el instalador, usa el archivo de Descargas.\n"+steps)});
+ op.classList.add("hidden");
+ var sh=mk("Compartir con otra app",function(){
+  if(!blobFile)return;
+  navigator.share({files:[blobFile],title:ai.fname}).catch(function(){})});
+ sh.classList.add("hidden");
+ mk("C\u00f3mo instalar",function(){info(steps)});
+ return c}
 function bubble(x,items,idxOf){
  if(x.action){
   var sv=h("div","msg srv");
@@ -6859,6 +6921,7 @@ function bubble(x,items,idxOf){
     mm.onclick=function(){openDetail(items,ix)};
     itemThumb(it,false).then(function(u){if(u)mm.style.backgroundImage="url("+u+")"});
     b.appendChild(mm)}}
+  else if(apkInfo(x)){b.appendChild(apkCard(x,apkInfo(x)))}
   else{
    var lb=medLabel(x);
    var cp=h("div","chip",ic("file")+"<span></span>");
