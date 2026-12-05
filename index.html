@@ -4830,7 +4830,7 @@ StringSession:Ry.StringSession};window.MP4Box=Dy.default})();
 <script>
 (function(){
 "use strict";
-var API_ID=39098079,API_HASH="5e32da0db863b610b7effe43aa65ca6e",VER="v15";
+var API_ID=39098079,API_HASH="5e32da0db863b610b7effe43aa65ca6e",VER="v16";
 var qs=new URLSearchParams(location.search);
 function lsg(k){try{return localStorage.getItem("tgtv."+k)}catch(e){return null}}
 function lss(k,v){try{localStorage.setItem("tgtv."+k,v)}catch(e){}}
@@ -6550,17 +6550,36 @@ async function tdtFetch(kind){
   all=all.concat(tdtParse(txt))}
  if(!all.length)throw new Error("vacia");
  return all}
+var IPTVC=[["co","Colombia"],["es","Espa\u00f1a"],["mx","M\u00e9xico"],["ar","Argentina"],["cl","Chile"],["pe","Per\u00fa"],["ve","Venezuela"],["ec","Ecuador"],["bo","Bolivia"],["py","Paraguay"],["uy","Uruguay"],["do","Rep. Dominicana"],["pr","Puerto Rico"],["cu","Cuba"],["pa","Panam\u00e1"],["cr","Costa Rica"],["ni","Nicaragua"],["hn","Honduras"],["sv","El Salvador"],["gt","Guatemala"],["br","Brasil"]];
+var IPTVN={},IPTVALL=[];
+IPTVC.forEach(function(x){IPTVN[x[0]]=x[1];if(x[0]!=="br")IPTVALL.push(x[0])});
 async function tvOpen(kind,title){
  var st=$("#tvst");
  if(st){st.style.display="block";st.textContent="Cargando "+title+"..."}
  try{
   var list;
-  if(kind==="iptv"){
-   var txt=null,us=["https://iptv-org.github.io/iptv/countries/es.m3u","https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/streams/es.m3u"];
-   for(var i=0;i<us.length&&txt==null;i++){
-    try{var r=await fetch(us[i]);if(r.ok)txt=await r.text()}catch(e){}}
-   if(txt==null)throw new Error("sin conexion");
-   list=parseM3U(txt,us[0])}
+  if(kind.indexOf("iptv")===0){
+   var cc=kind.split(":")[1]||"es",codes=cc==="all"?IPTVALL:[cc];
+   list=[];
+   var okc=0;
+   for(var ci=0;ci<codes.length;ci++){
+    var c1=codes[ci],txt=null;
+    if(st)st.textContent="Cargando "+title+"... "+(ci+1)+"/"+codes.length;
+    var us=["https://iptv-org.github.io/iptv/countries/"+c1+".m3u","https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/streams/"+c1+".m3u"];
+    for(var i=0;i<us.length&&txt==null;i++){
+     try{
+      var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},20000);
+      var r=await fetch(us[i],{signal:ac.signal});clearTimeout(tm);
+      if(r.ok)txt=await r.text()}catch(e){}}
+    if(txt==null)continue;
+    okc++;
+    var part=parseM3U(txt,us[0]);
+    var secure=location.protocol==="https:";
+    part.forEach(function(e){
+     if(secure&&/^http:/i.test(e.url))return;
+     if(codes.length>1){e.grp=IPTVN[c1]||c1;e.s=(e.title+" "+e.grp).toLowerCase()}
+     list.push(e)})}
+   if(!okc)throw new Error("sin conexion")}
   else list=await tdtFetch(kind);
   if(!list.length)throw new Error("vacia");
   if(st)st.style.display="none";
@@ -6570,13 +6589,15 @@ function viewTV(){
  var mn=$("#main");
  mn.innerHTML='<div class="set"><h2>Televisi\u00f3n y radio</h2>'+
   '<p>Toca una lista para ver sus canales por grupos. No hace falta configurar nada.</p><div id="tvb"></div>'+
+  '<h2>Canales por pa\u00eds (IPTV-org, GitHub)</h2><p>Listas p\u00fablicas de IPTV-org. Algunos canales pueden estar ca\u00eddos o bloqueados fuera de su pa\u00eds.</p><div id="tvc"></div>'+
   '<h2>Otra lista o enlace</h2><p>Pega un enlace .m3u o .m3u8 y toca Abrir.</p>'+
   '<input class="srch f" id="tvu" type="url" placeholder="https://..." autocomplete="off" autocapitalize="off" spellcheck="false">'+
   '<div id="tvo"></div><pre class="dg" id="tvst" style="display:none"></pre></div>';
  var bx=$("#tvb"),first=null;
- [["tv","TDTChannels: Televisi\u00f3n"],["radio","TDTChannels: Radio"],["tvradio","TDTChannels: TV y Radio"],["iptv","IPTV-org: Espa\u00f1a"]].forEach(function(s){
+ [["tv","TDTChannels: Televisi\u00f3n"],["radio","TDTChannels: Radio"],["tvradio","TDTChannels: TV y Radio"],["iptv:co","Canales de Colombia"],["iptv:es","Canales de Espa\u00f1a"],["iptv:all","Todos Latinoam\u00e9rica y Espa\u00f1a"]].forEach(function(s){
   var b=h("button","btn f");
   b.textContent=s[1];b.onclick=function(){tvOpen(s[0],s[1])};bx.appendChild(b);if(!first)first=b});
+ IPTVC.forEach(function(x){var b2=h("button","btn f");b2.textContent=x[1];b2.onclick=function(){tvOpen("iptv:"+x[0],"Canales de "+x[1])};$("#tvc").appendChild(b2)});
  var o=h("button","btn f");o.textContent="Abrir";
  o.onclick=function(){
   var u=($("#tvu").value||"").trim();
