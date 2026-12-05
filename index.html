@@ -4839,7 +4839,7 @@ StringSession:Ry.StringSession};window.MP4Box=Dy.default})();
 <script>
 (function(){
 "use strict";
-var API_ID=39098079,API_HASH="5e32da0db863b610b7effe43aa65ca6e",VER="v18";
+var API_ID=39098079,API_HASH="5e32da0db863b610b7effe43aa65ca6e",VER="v19";
 var qs=new URLSearchParams(location.search);
 function lsg(k){try{return localStorage.getItem("tgtv."+k)}catch(e){return null}}
 function lss(k,v){try{localStorage.setItem("tgtv."+k,v)}catch(e){}}
@@ -6851,6 +6851,30 @@ function apkInfo(x){
  var fn=fa?fa.fileName:"";
  if(!(APKRE.test(fn)||d.mimeType===APKMIME))return null;
  return{fname:cn(fn)||"app.apk",size:Number(d.size.toString()),mime:APKMIME,dc:d.dcId,_doc:d,_msg:x,kind:"apk"}}
+var INSTB="http://127.0.0.1:8765";
+async function instPing(){
+ try{
+  var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},4000);
+  var r=await fetch(INSTB+"/ping",{mode:"cors",signal:ac.signal});
+  clearTimeout(tm);
+  var t=await r.text();
+  return t.indexOf("mao-instalador")===0?"ok":"respuesta rara"}
+ catch(e){return "sin conexi\u00f3n: "+(e&&e.name==="AbortError"?"tiempo agotado":(e&&e.message)||e)}}
+function instPoll(st,info){
+ var n=0,iv=setInterval(async function(){
+  n++;
+  try{
+   var r=await fetch(INSTB+"/status",{mode:"cors"});
+   var t=await r.text();
+   info("Mao Instalador dice: "+t)}
+  catch(e){}
+  if(n>40)clearInterval(iv)},1500)}
+function instFallback(ai,blobUrl,info,steps){
+ info("Plan B: instala primero 'Mao Instalador' (APK aparte) y vuelve a probar. Si no es posible, el visor intenta guardar el archivo, pero esta app contenedora puede no dejarlo.\n"+steps);
+ try{
+  var a=document.createElement("a");
+  a.href=blobUrl;a.download=ai.fname;
+  document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 function apkCard(x,ai){
  var c=h("div","apkc");
  c.innerHTML='<div class="ah">'+ic("file")+'<span></span></div><div class="as"></div><div class="bar hidden"><i></i></div><div class="ab"></div><div class="ai hidden"></div>';
@@ -6872,12 +6896,20 @@ function apkCard(x,ai){
    var bl=new Blob(parts,{type:APKMIME});
    blobUrl=URL.createObjectURL(bl);
    try{blobFile=new File([bl],ai.fname,{type:APKMIME})}catch(e){blobFile=null}
-   var a=document.createElement("a");
-   a.href=blobUrl;a.download=ai.fname;
-   document.body.appendChild(a);a.click();a.remove();
-   st.textContent="Descargado: "+ai.fname+" ("+fmtB(got)+")";
+   bi.style.width="100%";
+   st.textContent="Descargado ("+fmtB(got)+"). Enviando a Mao Instalador...";
+   var pr=await instPing();
+   if(pr==="ok"){
+    try{
+     await fetch(INSTB+"/apk?name="+encodeURIComponent(ai.fname),{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:new Blob(parts,{type:"text/plain"})});
+     st.textContent="Enviado a Mao Instalador. Confirma la instalaci\u00f3n en la pantalla de Android.";
+     info("Si no aparece la pantalla de Android, pulsa HOME y abre 'Mao Instalador', luego 'Instalar el \u00faltimo APK recibido'.");
+     instPoll(st,info)}
+    catch(e){st.textContent="No pude enviar a Mao Instalador: "+friendly(e);instFallback(ai,blobUrl,info,steps)}}
+   else{
+    st.textContent="Mao Instalador no responde ("+pr+").";
+    instFallback(ai,blobUrl,info,steps)}
    bd.textContent="Descargar otra vez";
-   info("Si el aparato lo permiti\u00f3, el archivo qued\u00f3 en Descargas. Si no ves que se guard\u00f3, prueba 'Abrir' o 'Compartir'; algunos aparatos no dejan guardar desde esta app.\n"+steps);
    op.classList.remove("hidden");
    if(blobFile&&navigator.canShare&&navigator.canShare({files:[blobFile]}))sh.classList.remove("hidden");
    bi.style.width="100%"}
@@ -6893,6 +6925,7 @@ function apkCard(x,ai){
   if(!blobFile)return;
   navigator.share({files:[blobFile],title:ai.fname}).catch(function(){})});
  sh.classList.add("hidden");
+ mk("Probar Mao Instalador",async function(){info("Probando...");var r=await instPing();info(r==="ok"?"Mao Instalador responde. Todo listo.":"No responde: "+r+"\n\u00bfEst\u00e1 instalado y abierto al menos una vez? Si s\u00ed, esta app contenedora bloquea la conexi\u00f3n local.")});
  mk("C\u00f3mo instalar",function(){info(steps)});
  return c}
 function bubble(x,items,idxOf){
