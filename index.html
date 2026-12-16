@@ -5169,7 +5169,7 @@ var ST={tab:"chats",cur:null,dlgs:[],flt:"all",q:"",stack:[]};
 var CH=1048576;
 var pools={};
 var HOLD=null;
-function bigOff(d,off){return d.size.multiply(0).add(off)}
+function bigOff(d,off){var n=d.size&&typeof d.size.multiply==="function"?d.size:d.id;return n.multiply(0).add(off)}
 function getPool(dc){
  var p=pools[dc];
  if(!p)p=pools[dc]={list:[],rr:0,adding:false,idle:0,fail:0};
@@ -5270,6 +5270,15 @@ function gpartH(cx,o,lim){
    setTimeout(chk,1500)};
   setTimeout(chk,2500)})}
 async function*pdl(cx,o0,end){
+ if(!(end>0)){
+  for(var offset=o0;!cx.dead;offset+=CH){
+   var part=await gpart(cx,offset,CH);
+   if(cx.dead||!part.length)return;
+   yield part;
+   if(part.length<CH)return;
+  }
+  return;
+ }
  var q=[],nx=o0,pen=0,lastR=cx.retries||0,lastH=cx.hedges||0,nch=0;
  for(;;){
   pen+=Math.max(0,(cx.retries||0)-lastR)+Math.max(0,(cx.hedges||0)-lastH);
@@ -5319,7 +5328,7 @@ function boxScan(b,item,K){
   var z=v.getUint32(p);
   var k=String.fromCharCode(b[p+4],b[p+5],b[p+6],b[p+7]);
   if(k==="moov")return 1;
-  if(z===1&&p+16<=b.length)z=Number(v.getBigUint64(p+8));
+  if(z===1&&p+16<=b.length)z=v.getUint32(p+8)*4294967296+v.getUint32(p+12);
   if(k==="mdat"&&z>=8&&item.size&&p+z>=b.length){
    if(p+z<item.size&&item.size-p-z<=6e7){K.tailOff=p+z;return 2}
    return 0}
@@ -5376,7 +5385,8 @@ function mkItem(msg,dlg){
  if(!title)title=(msg.message||"").split("\n")[0].slice(0,60);
  if(!title)title=kind==="audio"?(au&&au.voice?"Nota de voz":"Audio"):kind==="video"?"V\u00eddeo":"Foto";
  title=cn(title)||"Archivo";
- var size=doc?Number(doc.size.toString()):0;
+ var size=doc&&doc.size!=null?Number(doc.size.toString()):0;
+ if(!isFinite(size)||size<0)size=0;
  var sizes=photo?photo.sizes:doc&&doc.thumbs;
  var it={key:(dlg?dlg.id:"x")+":"+msg.id,id:msg.id,kind:kind,title:title,
   chat:dlg?dlg.name:"",dlg:dlg,date:msg.date,size:size,
@@ -5934,8 +5944,8 @@ async function viewMedia(k,vid){
  el.addEventListener("error",function(){
   if(K!==k||k.blobPhase)return;
   k.dg.err="reproductor: "+mediaErr(el);
-  if(!k.fellBack&&!k.noFall){k.fellBack=true;fallbackFull(k)}
-  else showFail(k,"El aparato no pudo reproducir este archivo.")});
+  if(!k.noFall){fallbackFull(k);return}
+  showFail(k,"El aparato no pudo reproducir este archivo.")});
  showCtl(k);
  addNav2(k);
  try{await startMedia(k)}
@@ -5957,7 +5967,15 @@ function showFail(k,msg){
  e.classList.remove("hidden");
  drawDg();
  showCtl(k)}
-async function fallbackFull(k){
+function fallbackFull(k){
+ if(k.dead||K!==k||k.noFall)return Promise.resolve();
+ if(k.fallbackJob)return k.fallbackJob;
+ k.fellBack=true;
+ k.fallbackJob=Promise.resolve().then(function(){return runFallbackFull(k)});
+ return k.fallbackJob
+}
+async function runFallbackFull(k){
+ if(k.dead||K!==k)return;
  setStat("Cambiando a descarga completa...");
  k.dg.mode="descarga completa (el directo fallo)";
  try{
@@ -6028,14 +6046,7 @@ async function startMedia(k){
    catch(e){
     if(k.dead)return;
     dg.warn="directo fallo: "+String(e&&e.message||e).slice(0,100);
-    try{el.removeAttribute("src");el.load()}catch(x){}
-    if(k.url){URL.revokeObjectURL(k.url);k.url=null}
-    k.streaming=false;
-    cx.dead=true;
-    var cx2=k.cx=mkCx(it,it._msg);
-    cx2.onDiag=drawDg;
-    var g2=pdl(cx2,0,total)[Symbol.asyncIterator]();
-    await fullDl(k,null,g2,"el directo fallo");return}}
+    await fallbackFull(k);return}}
   why="no encuentro el indice del MP4 al principio ni al final"}
  else if(isMp4)why="MP4 pequeno o sin soporte de directo"
  else why="formato "+real+" no se puede ver en directo";
@@ -6064,12 +6075,16 @@ async function fullDl(k,first,gen,why){
   if(K===k)setStat(dg.state+" ("+fmtB(got)+(total?" de "+fmtB(total):"")+")");
   var d=$("#vdl",k.root);
   if(d)d.textContent=(cxSpeed(cx)/1e6).toFixed(1)+" MB/s"};
- if(first)add(first);
+ if(first&&first.length)add(first);
  for(;;){
   var r=await gen.next();
   if(k.dead||cx.dead)return;
   if(r.done)break;
   add(r.value)}
+ if(!got||(total&&got!==total)){
+  dg.err=!got?"Telegram no devolvió datos del archivo":"La descarga se interrumpió antes de terminar";
+  k.noFall=true;return showFail(k,"No se pudo leer el vídeo completo. Vuelve a abrirlo para reintentar.")
+ }
  dg.state="Descarga completa, abriendo...";
  setStat("Abriendo...");
  var mime=it.mime||"video/mp4";
